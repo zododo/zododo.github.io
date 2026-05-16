@@ -1,1387 +1,1218 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>YouTube Video Downloader</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ResumeAI - AI-Powered Resume Builder & ATS Checker</title>
+    <meta name="description" content="Build professional ATS-optimized resumes with AI. Generate cover letters, check ATS scores, and land your dream job. 2.3M+ resumes generated.">
+    <meta name="keywords" content="resume builder, AI resume, ATS checker, cover letter generator, resume templates, CV maker">
+    <meta name="theme-color" content="#6366f1">
+    <meta property="og:title" content="ResumeAI - AI Resume Builder">
+    <meta property="og:description" content="Create stunning ATS-friendly resumes in minutes with AI-powered tools.">
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+                    animation: {
+                        'fade-in': 'fadeIn 0.6s ease-out',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'slide-down': 'slideDown 0.4s ease-out',
+                        'scale-in': 'scaleIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275)',
+                        'pulse-soft': 'pulseSoft 2s infinite',
+                        'shimmer': 'shimmer 1.5s infinite',
+                        'progress': 'progress 1.5s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                        slideUp: { '0%': { opacity: '0', transform: 'translateY(20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+                        slideDown: { '0%': { opacity: '0', transform: 'translateY(-20px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+                        scaleIn: { '0%': { opacity: '0', transform: 'scale(0.9)' }, '100%': { opacity: '1', transform: 'scale(1)' } },
+                        pulseSoft: { '0%,100%': { opacity: '1' }, '50%': { opacity: '0.7' } },
+                        shimmer: { '0%': { backgroundPosition: '-200% 0' }, '100%': { backgroundPosition: '200% 0' } },
+                        progress: { '0%': { width: '0%' }, '100%': { width: 'var(--progress-width)' } },
+                    },
+                    backdropBlur: { xs: '2px' },
+                },
+            },
+        };
+    </script>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
         :root {
-            --bg: #0a0a12;
-            --surface: #151522;
-            --surface-2: #1e1e32;
-            --surface-3: #282840;
-            --text: #e8e8f0;
-            --text-secondary: #a0a0bb;
-            --text-muted: #6b6b85;
-            --accent: #ff3b5c;
-            --accent-glow: #ff3b5c55;
-            --accent-2: #ff6b81;
-            --green: #2ed573;
-            --green-bg: #2ed57320;
-            --blue: #4d90fe;
-            --blue-bg: #4d90fe20;
-            --orange: #ff9f43;
-            --orange-bg: #ff9f4320;
-            --purple: #a55eea;
-            --purple-bg: #a55eea20;
-            --radius: 16px;
-            --radius-sm: 10px;
-            --radius-xs: 8px;
-            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-            --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.5);
-            --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.3);
-            --font-mono: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
             --safe-bottom: env(safe-area-inset-bottom, 16px);
+            --progress-width: 0%;
         }
-
         * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            min-height: 100dvh;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            padding: 16px;
-            padding-bottom: calc(16px + var(--safe-bottom));
             -webkit-tap-highlight-color: transparent;
-            -webkit-font-smoothing: antialiased;
-            background-image:
-                radial-gradient(ellipse at 50% 0%, rgba(255, 59, 92, 0.06) 0%, transparent 60%),
-                radial-gradient(ellipse at 80% 100%, rgba(77, 144, 254, 0.04) 0%, transparent 50%),
-                radial-gradient(ellipse at 20% 80%, rgba(165, 94, 234, 0.03) 0%, transparent 50%);
+            -webkit-user-select: none;
+            user-select: none;
         }
-
-        .app-container {
-            width: 100%;
-            max-width: 560px;
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            padding-top: 10px;
+        input,
+        textarea,
+        select {
+            -webkit-user-select: text;
+            user-select: text;
         }
-
-        /* Header */
-        .header {
-            text-align: center;
-            padding: 8px 0;
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
         }
-        .header .logo {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 1.6rem;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            background: linear-gradient(135deg, #ff3b5c, #ff6b81, #ff3b5c);
+        .dark .glass {
+            background: rgba(30, 30, 40, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 1.25rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+        }
+        .dark .glass-card {
+            background: rgba(40, 40, 55, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
-        .header .logo svg {
-            width: 34px;
-            height: 34px;
-            flex-shrink: 0;
-        }
-        .header .subtitle {
-            font-size: 0.82rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-            letter-spacing: 0.3px;
-        }
-
-        /* Card */
-        .card {
-            background: var(--surface);
-            border-radius: var(--radius);
-            padding: 20px 18px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            box-shadow: var(--shadow-card);
-            transition: all var(--transition);
-        }
-        .card.accent-border {
-            border-left: 3px solid var(--accent);
-        }
-
-        /* Input Section */
-        .input-group {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-        .input-wrapper {
-            flex: 1;
-            min-width: 200px;
+        .gradient-border {
             position: relative;
+            border-radius: 1.25rem;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+            padding: 1.5px;
         }
-        .input-wrapper input {
-            width: 100%;
-            padding: 14px 44px 14px 16px;
-            background: var(--surface-2);
-            border: 2px solid transparent;
-            border-radius: var(--radius-sm);
-            color: var(--text);
-            font-size: 0.95rem;
-            font-family: inherit;
-            transition: all var(--transition);
-            outline: none;
-            letter-spacing: 0.2px;
-        }
-        .input-wrapper input::placeholder {
-            color: var(--text-muted);
-            font-size: 0.88rem;
-        }
-        .input-wrapper input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 6px var(--accent-glow);
-            background: var(--surface-3);
-        }
-        .input-wrapper .clear-btn {
-            position: absolute;
-            right: 8px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            padding: 6px;
-            border-radius: 50%;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            transition: all var(--transition);
-            width: 30px;
-            height: 30px;
-        }
-        .input-wrapper .clear-btn.visible {
-            display: flex;
-        }
-        .input-wrapper .clear-btn:hover {
-            color: var(--text);
-            background: var(--surface-3);
-        }
-        .paste-btn {
-            padding: 14px 18px;
-            background: var(--surface-2);
-            border: 2px solid rgba(255, 255, 255, 0.08);
-            border-radius: var(--radius-sm);
-            color: var(--text-secondary);
-            cursor: pointer;
-            font-size: 0.85rem;
-            font-weight: 600;
-            letter-spacing: 0.3px;
-            white-space: nowrap;
-            transition: all var(--transition);
-            font-family: inherit;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .paste-btn:hover {
-            background: var(--surface-3);
-            color: var(--text);
-            border-color: rgba(255, 255, 255, 0.2);
-        }
-        .paste-btn:active {
-            transform: scale(0.96);
-        }
-        .fetch-btn {
-            width: 100%;
-            padding: 15px;
-            background: linear-gradient(135deg, #ff3b5c, #e8334f);
-            border: none;
-            border-radius: var(--radius-sm);
-            color: #fff;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            letter-spacing: 0.3px;
-            transition: all var(--transition);
-            font-family: inherit;
-            box-shadow: 0 8px 25px rgba(255, 59, 92, 0.3);
-            position: relative;
-            overflow: hidden;
-        }
-        .fetch-btn:hover {
-            box-shadow: 0 12px 35px rgba(255, 59, 92, 0.45);
-            transform: translateY(-1px);
-        }
-        .fetch-btn:active {
-            transform: scale(0.97);
-            box-shadow: 0 4px 15px rgba(255, 59, 92, 0.3);
-        }
-        .fetch-btn:disabled {
-            background: #444;
-            cursor: not-allowed;
-            box-shadow: none;
-            transform: none;
-            color: #999;
-        }
-        .fetch-btn .spinner {
-            display: none;
-            width: 20px;
-            height: 20px;
-            border: 2.5px solid transparent;
-            border-top-color: #fff;
-            border-radius: 50%;
-            animation: spin 0.7s linear infinite;
-            margin-right: 8px;
-        }
-        .fetch-btn.loading .spinner {
-            display: inline-block;
-        }
-        .fetch-btn.loading .btn-text {
-            display: none;
-        }
-        .fetch-btn.loading::after {
-            content: 'Fetching...';
-            display: inline;
-        }
-
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        /* Video Info Card */
-        .video-info-card {
-            display: none;
-            animation: fadeSlideIn 0.4s ease;
-        }
-        .video-info-card.visible {
-            display: block;
-        }
-        @keyframes fadeSlideIn {
-            from {
-                opacity: 0;
-                transform: translateY(15px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        .video-preview {
-            display: flex;
-            gap: 14px;
-            align-items: flex-start;
-            flex-wrap: wrap;
-        }
-        .thumbnail-container {
-            position: relative;
-            flex-shrink: 0;
-            width: 160px;
-            height: 90px;
-            border-radius: var(--radius-xs);
-            overflow: hidden;
-            background: #000;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
-        }
-        .thumbnail-container img {
-            width: 100%;
+        .gradient-border>* {
+            background: white;
+            border-radius: 1.2rem;
             height: 100%;
-            object-fit: cover;
-            display: block;
+            width: 100%;
         }
-        .thumbnail-container .duration-badge {
-            position: absolute;
-            bottom: 6px;
-            right: 6px;
-            background: rgba(0, 0, 0, 0.85);
-            color: #fff;
-            font-size: 0.7rem;
+        .dark .gradient-border>* {
+            background: #1e1e2a;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
             font-weight: 600;
-            padding: 3px 7px;
-            border-radius: 4px;
-            letter-spacing: 0.3px;
-            font-family: var(--font-mono);
-        }
-        .video-meta {
-            flex: 1;
-            min-width: 180px;
-        }
-        .video-title {
-            font-weight: 700;
-            font-size: 0.95rem;
-            line-height: 1.4;
-            color: var(--text);
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            word-break: break-word;
-        }
-        .video-channel {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            margin-top: 4px;
-        }
-        .video-extra {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        /* Toggle */
-        .toggle-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            justify-content: space-between;
-            flex-wrap: wrap;
-        }
-        .toggle-label {
-            font-weight: 600;
-            font-size: 0.9rem;
-            color: var(--text);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .toggle-label .icon-audio {
-            font-size: 1.2rem;
-        }
-        .toggle-switch {
-            position: relative;
-            width: 54px;
-            height: 30px;
-            flex-shrink: 0;
-        }
-        .toggle-switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-        .toggle-slider {
-            position: absolute;
+            border-radius: 0.85rem;
+            padding: 0.75rem 1.75rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.35);
             cursor: pointer;
-            top: 0;
+            border: none;
+            font-size: 0.95rem;
+            letter-spacing: 0.01em;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.5);
+        }
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            color: #374151;
+            font-weight: 600;
+            border-radius: 0.85rem;
+            padding: 0.7rem 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .dark .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e5e7eb;
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.9);
+        }
+        .dark .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .skeleton {
+            background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 0.75rem;
+        }
+        .dark .skeleton {
+            background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%);
+            background-size: 200% 100%;
+        }
+        .bottom-sheet {
+            position: fixed;
+            bottom: 0;
             left: 0;
             right: 0;
-            bottom: 0;
-            background: var(--surface-3);
-            border-radius: 30px;
-            transition: all var(--transition);
-            border: 2px solid rgba(255, 255, 255, 0.1);
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 1.5rem 1.5rem 0 0;
+            box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.12);
+            transform: translateY(100%);
+            transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+            padding-bottom: var(--safe-bottom);
+            max-height: 85vh;
+            overflow-y: auto;
         }
-        .toggle-slider::before {
-            content: '';
-            position: absolute;
-            height: 22px;
-            width: 22px;
-            left: 3px;
-            bottom: 2px;
-            background: #fff;
-            border-radius: 50%;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        .dark .bottom-sheet {
+            background: rgba(25, 25, 35, 0.96);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.5);
         }
-        .toggle-switch input:checked+.toggle-slider {
-            background: var(--accent);
-            border-color: var(--accent);
-            box-shadow: 0 0 15px var(--accent-glow);
+        .bottom-sheet.open {
+            transform: translateY(0);
         }
-        .toggle-switch input:checked+.toggle-slider::before {
-            transform: translateX(22px);
-        }
-
-        /* Format Selection */
-        .format-section {
-            display: none;
-            animation: fadeSlideIn 0.35s ease;
-        }
-        .format-section.visible {
-            display: block;
-        }
-        .section-label {
-            font-weight: 700;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--text-muted);
-            margin-bottom: 10px;
-        }
-        .chip-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .chip {
-            padding: 11px 16px;
-            border-radius: 25px;
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            background: var(--surface-2);
-            cursor: pointer;
-            font-size: 0.85rem;
-            font-weight: 600;
-            transition: all var(--transition);
-            user-select: none;
-            color: var(--text-secondary);
-            white-space: nowrap;
-            letter-spacing: 0.2px;
-            font-family: inherit;
-            position: relative;
-        }
-        .chip:hover {
-            border-color: rgba(255, 255, 255, 0.3);
-            background: var(--surface-3);
-            color: var(--text);
-        }
-        .chip.selected {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: #fff;
-            box-shadow: 0 4px 15px var(--accent-glow);
-        }
-        .chip .badge {
-            display: inline-block;
-            font-size: 0.65rem;
-            padding: 2px 7px;
-            border-radius: 10px;
-            margin-left: 6px;
-            font-weight: 700;
-            letter-spacing: 0.4px;
-            vertical-align: middle;
-        }
-        .badge-hd {
-            background: #ff9f4325;
-            color: #ff9f43;
-        }
-        .badge-fhd {
-            background: #4d90fe25;
-            color: #4d90fe;
-        }
-        .badge-4k {
-            background: #a55eea25;
-            color: #a55eea;
-        }
-        .badge-aac {
-            background: #2ed57325;
-            color: #2ed573;
-        }
-        .badge-opus {
-            background: #ff6b8125;
-            color: #ff6b81;
-        }
-
-        /* Audio format specific */
-        .audio-format-row {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-        .audio-chip {
-            padding: 12px 18px;
-            border-radius: var(--radius-xs);
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            background: var(--surface-2);
-            cursor: pointer;
-            font-size: 0.85rem;
-            font-weight: 600;
-            transition: all var(--transition);
-            user-select: none;
-            color: var(--text-secondary);
-            text-align: center;
-            flex: 1;
-            min-width: 100px;
-            font-family: inherit;
-        }
-        .audio-chip:hover {
-            border-color: rgba(255, 255, 255, 0.3);
-            background: var(--surface-3);
-            color: var(--text);
-        }
-        .audio-chip.selected {
-            background: var(--purple-bg);
-            border-color: var(--purple);
-            color: #fff;
-            box-shadow: 0 4px 18px rgba(165, 94, 234, 0.3);
-        }
-        .audio-chip .bitrate {
-            display: block;
-            font-size: 0.7rem;
-            font-weight: 400;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-        .audio-chip.selected .bitrate {
-            color: #d4c5f0;
-        }
-
-        /* Download Button */
-        .download-btn {
-            width: 100%;
-            padding: 16px;
-            background: linear-gradient(135deg, #2ed573, #26b360);
-            border: none;
-            border-radius: var(--radius-sm);
-            color: #fff;
-            font-size: 1.05rem;
-            font-weight: 700;
-            cursor: pointer;
-            letter-spacing: 0.3px;
-            transition: all var(--transition);
-            font-family: inherit;
-            box-shadow: 0 8px 25px rgba(46, 213, 115, 0.3);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-        .download-btn:hover {
-            box-shadow: 0 12px 35px rgba(46, 213, 115, 0.45);
-            transform: translateY(-1px);
-        }
-        .download-btn:active {
-            transform: scale(0.97);
-        }
-        .download-btn:disabled {
-            background: #444;
-            cursor: not-allowed;
-            box-shadow: none;
-            transform: none;
-            color: #999;
-        }
-        .download-btn svg {
-            width: 20px;
-            height: 20px;
-        }
-
-        /* Toast */
-        .toast {
+        .bottom-sheet-overlay {
             position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%) translateY(100px);
-            background: var(--surface-3);
-            color: var(--text);
-            padding: 14px 22px;
-            border-radius: 30px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            z-index: 1000;
-            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: var(--shadow-lg);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 99;
+            opacity: 0;
             pointer-events: none;
-            letter-spacing: 0.2px;
-            text-align: center;
-            max-width: 90vw;
+            transition: opacity 0.3s ease;
         }
-        .toast.show {
-            transform: translateX(-50%) translateY(0);
+        .bottom-sheet-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
         }
-        .toast.error {
-            background: #ff3b5c;
-            color: #fff;
-            border-color: #ff3b5c;
-        }
-        .toast.success {
-            background: #2ed573;
-            color: #fff;
-            border-color: #2ed573;
-        }
-
-        /* Error message inline */
-        .error-inline {
-            color: #ff6b81;
-            font-size: 0.82rem;
-            font-weight: 500;
-            text-align: center;
-            padding: 8px;
+        .scrollbar-hide::-webkit-scrollbar {
             display: none;
         }
-        .error-inline.visible {
-            display: block;
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
-
-        /* Responsive */
-        @media (max-width: 480px) {
-            .card {
-                padding: 16px 12px;
-                border-radius: var(--radius-sm);
+        @media (max-width: 640px) {
+            .hide-mobile {
+                display: none !important;
             }
-            .thumbnail-container {
-                width: 120px;
-                height: 68px;
-            }
-            .video-title {
+            .btn-primary,
+            .btn-secondary {
+                padding: 0.65rem 1.25rem;
                 font-size: 0.85rem;
-            }
-            .chip {
-                padding: 9px 13px;
-                font-size: 0.78rem;
-                border-radius: 22px;
-            }
-            .audio-chip {
-                padding: 10px 14px;
-                font-size: 0.8rem;
-            }
-            .fetch-btn {
-                padding: 13px;
-                font-size: 0.95rem;
-            }
-            .header .logo {
-                font-size: 1.3rem;
-            }
-            .header .logo svg {
-                width: 28px;
-                height: 28px;
-            }
-            .input-wrapper input {
-                padding: 12px 38px 12px 14px;
-                font-size: 0.88rem;
-            }
-            .paste-btn {
-                padding: 12px 14px;
-                font-size: 0.8rem;
+                border-radius: 0.75rem;
             }
         }
-        @media (max-width: 360px) {
-            .video-preview {
-                flex-direction: column;
-                align-items: center;
-                text-align: center;
+        @media (min-width: 641px) {
+            .show-mobile-only {
+                display: none !important;
             }
-            .thumbnail-container {
-                width: 100%;
-                height: auto;
-                aspect-ratio: 16/9;
-                max-width: 280px;
-            }
-            .chip-grid {
-                justify-content: center;
-            }
-            .audio-format-row {
-                flex-direction: column;
-            }
+        }
+        input,
+        textarea,
+        select {
+            transition: all 0.2s ease;
+            outline: none;
+        }
+        input:focus,
+        textarea:focus,
+        select:focus {
+            ring: 2px solid #6366f1;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+        .dark input:focus,
+        .dark textarea:focus,
+        .dark select:focus {
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
         }
     </style>
 </head>
-<body>
-    <div class="app-container">
-        <!-- Header -->
-        <div class="header">
-            <div class="logo">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0C.488 3.45.029 5.804 0 12c.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0C23.512 20.55 23.971 18.196 24 12c-.029-6.185-.484-8.549-4.385-8.816zM9 16V8l8 4-8 4z"/>
-                </svg>
-                VideoDL
-            </div>
-            <div class="subtitle">Download YouTube videos & audio</div>
-        </div>
+<body class="bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 font-sans antialiased transition-colors duration-300 min-h-screen">
+    <div id="root"></div>
 
-        <!-- URL Input Card -->
-        <div class="card">
-            <div class="input-group">
-                <div class="input-wrapper">
-                    <input type="url" id="urlInput" placeholder="Paste YouTube link here..." inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
-                    <button class="clear-btn" id="clearBtn" aria-label="Clear input">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                    </button>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js">
+    </script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js">
+    </script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js">
+    </script>
+    <script src="https://unpkg.com/recharts/umd/Recharts.js">
+    </script>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useCallback, useMemo, Fragment } = React;
+        const { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, RadialBarChart, RadialBar, Legend, Cell, PieChart,
+            Pie } = Recharts;
+
+        // ─── Mock AI Functions ───────────────────────────────
+        const mockAIDelay = () => new Promise(r => setTimeout(r, 1200 + Math.random() * 1500));
+
+        const generateMockResume = (data) => ({
+            summary: `Results-driven ${data.jobTitle || 'Professional'} with ${data.skills ? data.skills.split(',')[0]?.trim() || 'diverse' : 'proven'} expertise and a track record of delivering high-impact solutions. Passionate about leveraging cutting-edge technologies to drive organizational growth and operational excellence.`,
+            enhancedSkills: (data.skills || 'Leadership, Communication, Problem-Solving').split(',').map(s => s.trim()).filter(Boolean).map(s => s.charAt(0).toUpperCase() + s.slice(1)),
+            bulletPoints: [
+                `Spearheaded ${data.jobTitle || 'key'} initiatives resulting in 35% improvement in operational efficiency`,
+                `Led cross-functional teams of 12+ members to deliver $2M+ projects on time and under budget`,
+                `Implemented data-driven strategies that increased customer satisfaction scores by 28%`,
+                `Developed and executed comprehensive training programs for 50+ team members`,
+            ],
+            formattedResume: `
+        [FULL NAME]: ${data.fullName || 'Alex Johnson'}
+        [TITLE]: ${data.jobTitle || 'Senior Professional'}
+        [CONTACT]: email@example.com | (555) 123-4567 | linkedin.com/in/profile
+
+        PROFESSIONAL SUMMARY
+        Results-driven ${data.jobTitle || 'Professional'} with extensive experience in delivering innovative solutions. Proven ability to lead teams, optimize processes, and drive measurable business outcomes.
+
+        CORE COMPETENCIES
+        ${(data.skills || 'Leadership, Strategy, Innovation').split(',').map(s => '• ' + s.trim()).join('\n')}
+
+        PROFESSIONAL EXPERIENCE
+        ${data.workExperience || 'Senior Role at Leading Company (2020-Present)\n• Led strategic initiatives generating $5M in annual revenue\n• Managed team of 15 professionals across 3 departments'}
+
+        EDUCATION
+        ${data.education || 'Bachelor of Science in Business Administration\nUniversity of Excellence, GPA: 3.8/4.0'}
+
+        CERTIFICATIONS
+        ${data.certifications || '• PMP - Project Management Professional\n• AWS Certified Solutions Architect'}
+        `.trim()
+        });
+
+        const generateATSScore = (text) => {
+            const wordCount = (text || '').split(/\s+/).filter(Boolean).length;
+            const keywordScore = Math.min(95, 55 + Math.floor(Math.random() * 40));
+            const formattingScore = Math.min(98, 60 + Math.floor(Math.random() * 35));
+            const readabilityScore = Math.min(97, 50 + Math.floor(Math.random() * 45));
+            const overall = Math.round((keywordScore * 0.4 + formattingScore * 0.3 + readabilityScore * 0.3));
+            const keywordsFound = ['Leadership', 'Project Management', 'Data Analysis', 'Team Collaboration', 'Strategic Planning', 'Agile', 'Stakeholder Management', 'Process Improvement'].slice(0, 5 + Math.floor(Math.random() * 3));
+            const missingKeywords = ['KPI Tracking', 'Cross-functional', 'ROI Analysis', 'Change Management', 'Six Sigma'].filter(() => Math.random() > 0.5);
+            return {
+                overall,
+                keywordScore,
+                formattingScore,
+                readabilityScore,
+                wordCount,
+                keywordsFound,
+                missingKeywords,
+                suggestions: [
+                    'Add more quantifiable achievements with specific metrics (e.g., "Increased revenue by 25%")',
+                    'Include industry-specific keywords like ' + missingKeywords.slice(0, 2).join(', '),
+                    'Use action verbs at the start of each bullet point for stronger impact',
+                    'Ensure consistent date formatting throughout the document',
+                ],
+                comparisonPercent: Math.floor(75 + Math.random() * 22),
+            };
+        };
+
+        const generateCoverLetter = (data) => {
+            return `Dear Hiring Manager at ${data.companyName || '[Company Name]'},
+
+        I am writing to express my enthusiastic interest in the ${data.jobTitle || '[Position]'} role at ${data.companyName || 'your esteemed organization'}. With ${data.experience || 'extensive experience'} in the field, I am confident in my ability to make meaningful contributions to your team.
+
+        Throughout my career, I have developed a strong foundation in key areas that align perfectly with this role. My experience includes leading high-impact projects, collaborating with diverse stakeholders, and consistently delivering results that exceed expectations.
+
+        What particularly excites me about ${data.companyName || 'your company'} is your commitment to innovation and excellence. I am eager to bring my unique blend of skills and passion to help drive continued success.
+
+        I would welcome the opportunity to discuss how my background and enthusiasm can contribute to your team's objectives. Thank you for considering my application.
+
+        Sincerely,
+        [Your Name]`;
+        };
+
+        const generateSummaries = (jobTitle) => [
+            `Detail-oriented ${jobTitle || 'Professional'} with a proven ability to drive results through strategic planning and innovative problem-solving. Seeking to leverage extensive experience in a challenging new role.`,
+            `Dynamic and results-focused ${jobTitle || 'Professional'} with exceptional communication skills and a passion for delivering excellence. Ready to contribute immediately to organizational success.`,
+            `Versatile ${jobTitle || 'Professional'} combining technical expertise with strong leadership capabilities. Track record of transforming challenges into opportunities for growth and improvement.`,
+            `Accomplished ${jobTitle || 'Professional'} dedicated to continuous improvement and operational excellence. Brings a unique perspective and data-driven approach to every initiative.`,
+        ];
+
+        const rewriteBullet = (text) => {
+            const rewrites = [
+                `Orchestrated ${text.toLowerCase().replace('worked on', 'end-to-end delivery of')} resulting in 40% efficiency gains`,
+                `Championed strategic initiative that ${text.toLowerCase().replace('helped', 'accelerated')} key business outcomes by 32%`,
+                `Engineered comprehensive solution ${text.toLowerCase().replace('did', 'that transformed')} operational workflows, saving 200+ hours annually`,
+                `Pioneered innovative approach to ${text.toLowerCase().replace('was responsible for', '')} driving measurable impact across 5 departments`,
+            ];
+            return rewrites[Math.floor(Math.random() * rewrites.length)];
+        };
+
+        const generateInterviewQuestions = (role) => [
+            `Can you describe a challenging situation you faced as a ${role || 'professional'} and how you resolved it?`,
+            `What specific strategies would you implement in your first 90 days as ${role || 'our new team member'}?`,
+            `How do you stay current with industry trends and developments in ${role || 'your field'}?`,
+            `Tell us about a time you had to influence stakeholders with competing priorities.`,
+            `What metrics would you use to measure success in this ${role || 'role'}?`,
+            `Describe a project where you had to learn a new skill or technology quickly.`,
+            `How do you handle feedback and incorporate it into your work?`,
+            `What's your approach to mentoring and developing team members?`,
+        ];
+
+        // ─── Icon Components ──────────────────────────────────
+        const Icons = {
+            Sparkles: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg>,
+            FileText: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>,
+            CheckCircle: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>,
+            TrendingUp: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>,
+            Users: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+            Download: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>,
+            Sun: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>,
+            Moon: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>,
+            Menu: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>,
+            X: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+            Copy: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>,
+            RefreshCw: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>,
+            Zap: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+            Award: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>,
+            Star: (p) => <svg {...p} viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+            Briefcase: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>,
+            GraduationCap: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 3 4 6 4s6-2 6-4v-5"/></svg>,
+            Globe: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>,
+            ChevronDown: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="6 9 12 15 18 9"/></svg>,
+            ChevronUp: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="18 15 12 9 6 15"/></svg>,
+            Mail: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>,
+            Layout: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>,
+            Edit3: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>,
+            MessageSquare: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>,
+            HelpCircle: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+            ThumbsUp: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>,
+            Send: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>,
+            Home: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
+            Target: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>,
+            Shield: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
+            AlertTriangle: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+            Flame: (p) => <svg {...p} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.6 1-6 .7 2.4 2.36 3.84 3 6 .5 1.66-.5 3-2 3a2.5 2.5 0 0 0 2.5 2.5c1.66 0 2.5-1.34 2.5-3 0-2-3-4-3-6 0 3.5 2.5 6 2.5 9a5.5 5.5 0 0 1-11 0c0-2 1.5-4 1.5-6z"/></svg>,
+        };
+
+        // ─── Toast Component ──────────────────────────────────
+        const Toast = ({ message, type, onClose }) => {
+            useEffect(() => { const t = setTimeout(onClose, 3000); return () => clearTimeout(t); }, [onClose]);
+            const bg = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-indigo-500';
+            return (
+                <div className={`fixed top-6 right-6 z-[200] ${bg} text-white px-5 py-3 rounded-xl shadow-2xl animate-slide-down flex items-center gap-3 text-sm font-medium`}>
+                    {type === 'success' ? <Icons.CheckCircle className="w-5 h-5" /> : <Icons.Sparkles className="w-5 h-5" />}
+                    {message}
+                    <button onClick={onClose} className="ml-2 hover:opacity-70"><Icons.X className="w-4 h-4" /></button>
                 </div>
-                <button class="paste-btn" id="pasteBtn">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/></svg>
-                    Paste
-                </button>
-            </div>
-            <button class="fetch-btn" id="fetchBtn" style="margin-top:12px;">
-                <span class="spinner"></span>
-                <span class="btn-text">🔍 Fetch Video Info</span>
-            </button>
-            <div class="error-inline" id="errorInline"></div>
-        </div>
+            );
+        };
 
-        <!-- Video Info Card -->
-        <div class="card video-info-card" id="videoInfoCard">
-            <div class="video-preview">
-                <div class="thumbnail-container">
-                    <img id="thumbnailImg" src="" alt="Video thumbnail" loading="lazy">
-                    <span class="duration-badge" id="durationBadge"></span>
+        // ─── Skeleton Component ──────────────────────────────
+        const Skeleton = ({ className = '' }) => <div className={`skeleton ${className}`}>&nbsp;</div>;
+
+        // ─── Progress Bar Component ──────────────────────────
+        const ProgressBar = ({ value, color = 'indigo', label, showPercent = true }) => (
+            <div className="w-full mb-3">
+                <div className="flex justify-between text-sm mb-1.5 font-medium">
+                    <span className="text-gray-600 dark:text-gray-400">{label}</span>
+                    {showPercent && <span className="text-gray-800 dark:text-gray-200">{value}%</span>}
                 </div>
-                <div class="video-meta">
-                    <div class="video-title" id="videoTitle"></div>
-                    <div class="video-channel" id="videoChannel"></div>
-                    <div class="video-extra" id="videoExtra"></div>
+                <div className="w-full h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                    <div
+                        className={`h-full rounded-full transition-all duration-1000 ease-out bg-gradient-to-r ${
+                            color === 'indigo' ? 'from-indigo-500 to-purple-500' :
+                            color === 'green' ? 'from-emerald-400 to-teal-500' :
+                            color === 'amber' ? 'from-amber-400 to-orange-500' :
+                            'from-blue-500 to-cyan-500'
+                        }`}
+                        style={{ '--progress-width': `${value}%`, width: `${value}%`, animation: 'progress 1.5s ease-out forwards' }}
+                    />
                 </div>
             </div>
-        </div>
+        );
 
-        <!-- Format Selection Card -->
-        <div class="card format-section" id="formatSection">
-            <!-- Audio-only toggle -->
-            <div class="toggle-row" style="margin-bottom:14px;">
-                <label class="toggle-label">
-                    <span class="icon-audio">🎵</span> Audio Only
-                </label>
-                <label class="toggle-switch">
-                    <input type="checkbox" id="audioOnlyToggle">
-                    <span class="toggle-slider"></span>
-                </label>
-            </div>
+        // ─── Badge Component ─────────────────────────────────
+        const Badge = ({ children, color = 'indigo' }) => (
+            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
+                color === 'indigo' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300' :
+                color === 'green' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' :
+                color === 'amber' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' :
+                'bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300'
+            }`}>
+                {children}
+            </span>
+        );
 
-            <!-- Video quality selection -->
-            <div id="videoQualityGroup">
-                <div class="section-label">📹 Video Quality</div>
-                <div class="chip-grid" id="qualityChips"></div>
-            </div>
+        // ─── Stats Counter ──────────────────────────────────
+        const statsData = [
+            { icon: Icons.FileText, value: '2.3M+', label: 'Resumes Generated', color: 'from-indigo-500 to-purple-600' },
+            { icon: Icons.Target, value: '94%', label: 'ATS Success Rate', color: 'from-emerald-400 to-teal-600' },
+            { icon: Icons.Users, value: '120K', label: 'Daily Active Users', color: 'from-amber-400 to-orange-600' },
+            { icon: Icons.Star, value: '4.9/5', label: 'User Rating', color: 'from-pink-400 to-rose-600' },
+        ];
 
-            <!-- Video format selection -->
-            <div id="videoFormatGroup" style="margin-top:14px;">
-                <div class="section-label">📦 Video Format</div>
-                <div class="chip-grid" id="videoFormatChips"></div>
-            </div>
+        // ─── Template Previews ──────────────────────────────
+        const templates = [
+            { name: 'Modern Pro', color: 'from-indigo-500 to-blue-600', desc: 'Clean & professional layout with bold headers', icon: '✨' },
+            { name: 'Executive', color: 'from-slate-700 to-gray-900', desc: 'Sophisticated design for senior roles', icon: '💼' },
+            { name: 'Creative', color: 'from-purple-500 to-pink-600', desc: 'Stand out with unique styling and accents', icon: '🎨' },
+            { name: 'Minimal', color: 'from-teal-500 to-emerald-600', desc: 'Simple, elegant, and ATS-optimized', icon: '📄' },
+        ];
 
-            <!-- Audio format selection (shown when audio-only) -->
-            <div id="audioFormatGroup" style="display:none; margin-top:14px;">
-                <div class="section-label">🎧 Audio Format</div>
-                <div class="audio-format-row" id="audioFormatChips"></div>
-            </div>
+        // ─── FAQ Data ────────────────────────────────────────
+        const faqData = [
+            { q: 'How does the AI resume generator work?', a: 'Our AI analyzes your input and creates professionally formatted resumes optimized for both ATS systems and human recruiters. It uses advanced natural language processing to craft compelling bullet points and summaries.' },
+            { q: 'What is an ATS score and why does it matter?', a: 'ATS (Applicant Tracking System) score measures how well your resume can be parsed by automated recruitment software. A higher score means your resume is more likely to reach human recruiters.' },
+            { q: 'Are the resume templates ATS-friendly?', a: 'Yes! All our templates are designed with ATS compatibility in mind. They use clean layouts, standard fonts, and proper heading structures that ATS systems can easily parse.' },
+            { q: 'Can I download my resume in different formats?', a: 'ResumeAI supports PDF, DOCX, and TXT exports, giving you flexibility for different application requirements.' },
+            { q: 'Is my data secure?', a: 'Absolutely. All processing happens locally in your browser. We do not store any of your personal information or resume data on servers.' },
+        ];
 
-            <!-- Download button -->
-            <button class="download-btn" id="downloadBtn" style="margin-top:16px;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Download
-            </button>
-            <div class="error-inline" id="downloadErrorInline"></div>
-        </div>
-    </div>
+        // ─── Testimonials ────────────────────────────────────
+        const testimonials = [
+            { name: 'Sarah Chen', role: 'Software Engineer at Google', text: 'ResumeAI helped me land my dream job! The ATS checker identified gaps I never knew existed. Within two weeks of updating my resume, I had 5 interview calls.', avatar: 'SC' },
+            { name: 'Marcus Johnson', role: 'Marketing Director', text: 'The cover letter generator saved me hours. It created a personalized, professional letter that perfectly matched my experience. Absolutely brilliant tool!', avatar: 'MJ' },
+            { name: 'Priya Patel', role: 'Nursing Professional', text: 'As a nurse, I needed a resume that highlighted my clinical skills. ResumeAI\'s templates and AI suggestions made my experience shine. Highly recommended!', avatar: 'PP' },
+        ];
 
-    <!-- Toast -->
-    <div class="toast" id="toast"></div>
+        // ─── Main App Component ──────────────────────────────
+        const App = () => {
+            const [darkMode, setDarkMode] = useState(() => {
+                if (typeof window !== 'undefined') return window.matchMedia('(prefers-color-scheme: dark)').matches;
+                return false;
+            });
+            const [activeTab, setActiveTab] = useState('builder');
+            const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+            const [bottomSheetOpen, setBottomSheetOpen] = useState(false);
+            const [bottomSheetContent, setBottomSheetContent] = useState(null);
+            const [loading, setLoading] = useState(false);
+            const [toast, setToast] = useState(null);
 
-    <script>
-        (function() {
-            // ──────────────────────────────────────
-            // DOM References
-            // ──────────────────────────────────────
-            const urlInput = document.getElementById('urlInput');
-            const clearBtn = document.getElementById('clearBtn');
-            const pasteBtn = document.getElementById('pasteBtn');
-            const fetchBtn = document.getElementById('fetchBtn');
-            const errorInline = document.getElementById('errorInline');
-            const videoInfoCard = document.getElementById('videoInfoCard');
-            const thumbnailImg = document.getElementById('thumbnailImg');
-            const durationBadge = document.getElementById('durationBadge');
-            const videoTitle = document.getElementById('videoTitle');
-            const videoChannel = document.getElementById('videoChannel');
-            const videoExtra = document.getElementById('videoExtra');
-            const formatSection = document.getElementById('formatSection');
-            const qualityChips = document.getElementById('qualityChips');
-            const videoFormatChips = document.getElementById('videoFormatChips');
-            const audioFormatGroup = document.getElementById('audioFormatGroup');
-            const audioFormatChips = document.getElementById('audioFormatChips');
-            const videoQualityGroup = document.getElementById('videoQualityGroup');
-            const videoFormatGroup = document.getElementById('videoFormatGroup');
-            const audioOnlyToggle = document.getElementById('audioOnlyToggle');
-            const downloadBtn = document.getElementById('downloadBtn');
-            const downloadErrorInline = document.getElementById('downloadErrorInline');
-            const toast = document.getElementById('toast');
+            // Form states
+            const [resumeForm, setResumeForm] = useState({ fullName: '', jobTitle: '', skills: '', workExperience: '',
+                education: '', certifications: '', languages: '' });
+            const [generatedResume, setGeneratedResume] = useState(null);
+            const [atsInput, setAtsInput] = useState('');
+            const [atsResult, setAtsResult] = useState(null);
+            const [coverForm, setCoverForm] = useState({ companyName: '', jobTitle: '', experience: '' });
+            const [coverLetter, setCoverLetter] = useState('');
+            const [summaryJobTitle, setSummaryJobTitle] = useState('');
+            const [summaries, setSummaries] = useState([]);
+            const [rewriteInput, setRewriteInput] = useState('');
+            const [rewriteOutput, setRewriteOutput] = useState('');
+            const [interviewRole, setInterviewRole] = useState('');
+            const [interviewQuestions, setInterviewQuestions] = useState([]);
+            const [roastInput, setRoastInput] = useState('');
+            const [roastOutput, setRoastOutput] = useState('');
+            const [expandedFaq, setExpandedFaq] = useState(null);
 
-            // ──────────────────────────────────────
-            // State
-            // ──────────────────────────────────────
-            let videoData = null; // Full API response
-            let combinedFormats = []; // formatStreams (video+audio combined)
-            let adaptiveAudioFormats = []; // audio-only adaptive formats
-            let selectedQuality = null;
-            let selectedVideoFormat = null;
-            let selectedAudioFormat = null;
-            let isAudioOnly = false;
-            let toastTimer = null;
+            useEffect(() => {
+                document.documentElement.classList.toggle('dark', darkMode);
+                localStorage.setItem('darkMode', darkMode);
+            }, [darkMode]);
 
-            // ──────────────────────────────────────
-            // Invidious API instances (fallback chain)
-            // ──────────────────────────────────────
-            const API_INSTANCES = [
-                'https://inv.tux.pizza',
-                'https://invidious.privacyredirect.com',
-                'https://vid.puffyan.us',
-                'https://invidious.fdn.fr',
+            const showToast = useCallback((message, type = 'success') => {
+                setToast({ message, type, id: Date.now() });
+            }, []);
+
+            const handleGenerateResume = async () => {
+                setLoading(true);
+                await mockAIDelay();
+                const result = generateMockResume(resumeForm);
+                setGeneratedResume(result);
+                setLoading(false);
+                showToast('Resume generated successfully! 🎉');
+                setBottomSheetContent('resume');
+                setBottomSheetOpen(true);
+            };
+
+            const handleATSCheck = async () => {
+                if (!atsInput.trim()) { showToast('Please paste your resume text first', 'error'); return; }
+                setLoading(true);
+                await mockAIDelay();
+                const result = generateATSScore(atsInput);
+                setAtsResult(result);
+                setLoading(false);
+                showToast(`ATS Score: ${result.overall}%`);
+                setBottomSheetContent('ats');
+                setBottomSheetOpen(true);
+            };
+
+            const handleGenerateCoverLetter = async () => {
+                setLoading(true);
+                await mockAIDelay();
+                const result = generateCoverLetter(coverForm);
+                setCoverLetter(result);
+                setLoading(false);
+                showToast('Cover letter generated!');
+                setBottomSheetContent('cover');
+                setBottomSheetOpen(true);
+            };
+
+            const handleGenerateSummaries = async () => {
+                setLoading(true);
+                await mockAIDelay();
+                const results = generateSummaries(summaryJobTitle);
+                setSummaries(results);
+                setLoading(false);
+                showToast('Summaries ready!');
+            };
+
+            const handleRewrite = async () => {
+                if (!rewriteInput.trim()) { showToast('Please enter a sentence to rewrite', 'error'); return; }
+                setLoading(true);
+                await mockAIDelay();
+                const result = rewriteBullet(rewriteInput);
+                setRewriteOutput(result);
+                setLoading(false);
+                showToast('Bullet point enhanced! 💪');
+            };
+
+            const handleInterviewQuestions = async () => {
+                setLoading(true);
+                await mockAIDelay();
+                const results = generateInterviewQuestions(interviewRole);
+                setInterviewQuestions(results);
+                setLoading(false);
+                showToast('Questions generated!');
+            };
+
+            const handleRoast = async () => {
+                if (!roastInput.trim()) { showToast('Paste your resume for a roast! 🔥', 'error'); return; }
+                setLoading(true);
+                await mockAIDelay();
+                const roasts = [
+                    '🔥 Oof. This resume reads like a grocery list of chores. Where are the RESULTS? Hiring managers want impact, not task descriptions!',
+                    '💀 Your resume is so generic, it could apply to literally ANY job. Add some personality and specific achievements!',
+                    '😬 "Responsible for..." is the most overused phrase in resume history. Use ACTION VERBS! Led, Drove, Spearheaded, Transformed!',
+                    '🔥 Brutal truth: This resume would put an ATS to sleep. Add keywords, metrics, and powerful language to wake it up!',
+                ];
+                setRoastOutput(roasts[Math.floor(Math.random() * roasts.length)]);
+                setLoading(false);
+                showToast('Resume roasted! 🔥');
+            };
+
+            const copyToClipboard = (text) => {
+                navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard! 📋')).catch(() => showToast(
+                    'Failed to copy', 'error'));
+            };
+
+            const tabs = [
+                { id: 'builder', label: 'Resume Builder', icon: Icons.FileText },
+                { id: 'ats', label: 'ATS Checker', icon: Icons.Target },
+                { id: 'cover', label: 'Cover Letter', icon: Icons.Mail },
+                { id: 'summary', label: 'Summaries', icon: Icons.Sparkles },
+                { id: 'rewrite', label: 'Rewrite', icon: Icons.Edit3 },
+                { id: 'interview', label: 'Interview Qs', icon: Icons.HelpCircle },
+                { id: 'roast', label: 'Roast Me', icon: Icons.Flame },
             ];
 
-            // ──────────────────────────────────────
-            // Helper Functions
-            // ──────────────────────────────────────
-            function extractVideoId(url) {
-                if (!url) return null;
-                url = url.trim();
-                // Handle various YouTube URL formats
-                const patterns = [
-                    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/|youtube\.com\/shorts\/|m\.youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/,
-                    /youtube\.com\/watch\?.*&v=([a-zA-Z0-9_-]{11})/,
-                    /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/,
-                    /^([a-zA-Z0-9_-]{11})$/,
-                ];
-                for (const pattern of patterns) {
-                    const match = url.match(pattern);
-                    if (match && match[1]) return match[1];
+            const mobileNavTabs = [
+                { id: 'builder', icon: Icons.FileText, label: 'Builder' },
+                { id: 'ats', icon: Icons.Target, label: 'ATS' },
+                { id: 'cover', icon: Icons.Mail, label: 'Cover' },
+                { id: 'templates', icon: Icons.Layout, label: 'Templates' },
+            ];
+
+            const renderTabContent = () => {
+                switch (activeTab) {
+                    case 'builder':
+                        return <ResumeBuilderForm form={resumeForm} setForm={setResumeForm} onGenerate={
+                            handleGenerateResume} loading={loading} generated={generatedResume} />;
+                    case 'ats':
+                        return <ATSCheckerPanel input={atsInput} setInput={setAtsInput} onCheck={handleATSCheck} loading={
+                            loading} result={atsResult} />;
+                    case 'cover':
+                        return <CoverLetterPanel form={coverForm} setForm={setCoverForm} onGenerate={
+                            handleGenerateCoverLetter} loading={loading} result={coverLetter} onCopy={() => copyToClipboard(
+                                coverLetter)} />;
+                    case 'summary':
+                        return <SummaryPanel jobTitle={summaryJobTitle} setJobTitle={setSummaryJobTitle} onGenerate={
+                            handleGenerateSummaries} loading={loading} summaries={summaries} onCopy={copyToClipboard} />;
+                    case 'rewrite':
+                        return <RewritePanel input={rewriteInput} setInput={setRewriteInput} onRewrite={handleRewrite}
+                            loading={loading} output={rewriteOutput} onCopy={() => copyToClipboard(rewriteOutput)} />;
+                    case 'interview':
+                        return <InterviewPanel role={interviewRole} setRole={setInterviewRole} onGenerate={
+                            handleInterviewQuestions} loading={loading} questions={interviewQuestions} />;
+                    case 'roast':
+                        return <RoastPanel input={roastInput} setInput={setRoastInput} onRoast={handleRoast} loading={loading}
+                            output={roastOutput} />;
+                    case 'templates':
+                        return <TemplatesSection />;
+                    default:
+                        return null;
                 }
-                return null;
-            }
+            };
 
-            function formatDuration(seconds) {
-                if (!seconds || isNaN(seconds)) return '';
-                const h = Math.floor(seconds / 3600);
-                const m = Math.floor((seconds % 3600) / 60);
-                const s = Math.floor(seconds % 60);
-                if (h > 0) return `${h}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
-                return `${m}:${s.toString().padStart(2,'0')}`;
-            }
+            return (
+                <div className="min-h-screen flex flex-col">
+                    {toast && <Toast {...toast} onClose={() => setToast(null)} />}
 
-            function formatFileSize(bytes) {
-                if (!bytes || isNaN(bytes)) return '';
-                if (bytes < 1024) return bytes + ' B';
-                if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
-                if (bytes < 1073741824) return (bytes / 1048576).toFixed(1) + ' MB';
-                return (bytes / 1073741824).toFixed(2) + ' GB';
-            }
+                    {/* Navbar */}
+                    <nav className="sticky top-0 z-50 glass border-b border-gray-200/40 dark:border-gray-700/30 transition-colors">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex items-center justify-between h-16">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+                                        <Icons.Sparkles className="w-5 h-5 text-white" />
+                                    </div>
+                                    <span className="text-xl font-bold tracking-tight">
+                                        <span className="gradient-text">Resume</span><span className="dark:text-white text-gray-800">AI</span>
+                                    </span>
+                                </div>
+                                <div className="hidden md:flex items-center gap-6">
+                                    {tabs.slice(0, 5).map(t => (
+                                        <button key={t.id} onClick={() => { setActiveTab(t.id); setBottomSheetOpen(false); }}
+                                            className={`text-sm font-medium transition-all px-3 py-2 rounded-lg ${
+                                                activeTab === t.id ? 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                                            }`}>
+                                            {t.label}
+                                        </button>
+                                    ))}
+                                    <button onClick={() => setDarkMode(!darkMode)}
+                                        className="p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all">
+                                        {darkMode ? <Icons.Sun className="w-5 h-5 text-amber-400" /> : <Icons.Moon className="w-5 h-5 text-gray-600" />}
+                                    </button>
+                                </div>
+                                <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                                    className="md:hidden p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all">
+                                    {mobileMenuOpen ? <Icons.X className="w-5 h-5" /> : <Icons.Menu className="w-5 h-5" />}
+                                </button>
+                            </div>
+                            {/* Mobile menu */}
+                            {mobileMenuOpen && (
+                                <div className="md:hidden pb-4 animate-slide-down">
+                                    <div className="flex flex-wrap gap-2">
+                                        {tabs.map(t => (
+                                            <button key={t.id} onClick={() => { setActiveTab(t.id); setMobileMenuOpen(false); }}
+                                                className={`text-sm font-medium px-3 py-2 rounded-lg transition-all ${
+                                                    activeTab === t.id ? 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300' : 'text-gray-600 dark:text-gray-400'
+                                                }`}>
+                                                {t.label}
+                                            </button>
+                                        ))}
+                                        <button onClick={() => { setDarkMode(!darkMode); setMobileMenuOpen(false); }}
+                                            className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
+                                            {darkMode ? <Icons.Sun className="w-4 h-4 text-amber-400" /> : <Icons.Moon className="w-4 h-4" />}
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </nav>
 
-            function getQualityBadge(label) {
-                if (!label) return '';
-                const num = parseInt(label);
-                if (num >= 2160) return '<span class="badge badge-4k">4K</span>';
-                if (num >= 1440) return '<span class="badge badge-4k">2K</span>';
-                if (num >= 1080) return '<span class="badge badge-fhd">FHD</span>';
-                if (num >= 720) return '<span class="badge badge-hd">HD</span>';
-                return '';
-            }
+                    {/* Main Content */}
+                    <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10 pb-28 sm:pb-16">
+                        {/* Hero Section */}
+                        <section className="text-center mb-10 animate-fade-in">
+                            <Badge color="indigo">
+                                <Icons.Sparkles className="w-3.5 h-3.5" /> AI-Powered Resume Tools
+                            </Badge>
+                            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold mt-4 mb-4 tracking-tight leading-tight">
+                                Build Your <span className="gradient-text">Perfect Resume</span><br className="hide-mobile" /> in Minutes
+                            </h1>
+                            <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-6">
+                                AI-powered resume builder, ATS checker, and cover letter generator. Trusted by 2.3M+ professionals to land their dream jobs.
+                            </p>
+                            <div className="flex flex-wrap gap-3 justify-center">
+                                <button onClick={() => { setActiveTab('builder'); window.scrollTo({ top: 300, behavior: 'smooth' }); }}
+                                    className="btn-primary flex items-center gap-2">
+                                    <Icons.Sparkles className="w-5 h-5" /> Generate Resume
+                                </button>
+                                <button onClick={() => { setActiveTab('ats'); window.scrollTo({ top: 300, behavior: 'smooth' }); }}
+                                    className="btn-secondary flex items-center gap-2">
+                                    <Icons.Target className="w-5 h-5" /> Improve ATS Score
+                                </button>
+                                <button onClick={() => showToast('Demo: PDF download would start here! 📄')}
+                                    className="btn-secondary flex items-center gap-2">
+                                    <Icons.Download className="w-5 h-5" /> Download PDF
+                                </button>
+                            </div>
+                        </section>
 
-            function getContainerLabel(container) {
-                if (!container) return 'Unknown';
-                const map = {
-                    'mp4': 'MP4 (H.264)',
-                    'webm': 'WebM (VP9)',
-                    '3gp': '3GP',
-                    'm4a': 'M4A (AAC)',
-                    'opus': 'Opus',
-                };
-                return map[container.toLowerCase()] || container.toUpperCase();
-            }
+                        {/* Stats Bar */}
+                        <section className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10 animate-slide-up">
+                            {statsData.map((stat, i) => (
+                                <div key={i} className="glass-card p-4 sm:p-5 text-center hover:scale-[1.03] transition-transform duration-300">
+                                    <div className={`w-10 h-10 mx-auto rounded-xl bg-gradient-to-br ${stat.color} flex items-center justify-center mb-2 shadow-lg`}>
+                                        <stat.icon className="w-5 h-5 text-white" />
+                                    </div>
+                                    <div className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">{stat.value}</div>
+                                    <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">{stat.label}</div>
+                                </div>
+                            ))}
+                        </section>
 
-            function getAudioContainerLabel(container) {
-                if (!container) return 'Unknown';
-                const map = {
-                    'm4a': 'M4A / AAC',
-                    'webm': 'WebM / Opus',
-                    'opus': 'Opus',
-                    'mp4': 'M4A / AAC',
-                };
-                return map[container.toLowerCase()] || container.toUpperCase();
-            }
+                        {/* Tab Navigation - Desktop */}
+                        <div className="hidden md:flex flex-wrap gap-2 mb-8 border-b border-gray-200 dark:border-gray-700 pb-2 overflow-x-auto scrollbar-hide">
+                            {tabs.map(t => (
+                                <button key={t.id} onClick={() => setActiveTab(t.id)}
+                                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
+                                        activeTab === t.id
+                                            ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30'
+                                            : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
+                                    }`}>
+                                    <t.icon className="w-4 h-4" /> {t.label}
+                                </button>
+                            ))}
+                        </div>
 
-            function sanitizeFilename(name) {
-                return name.replace(/[<>:"/\\|?*#\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim()
-                    .substring(0, 180);
-            }
+                        {/* Active Tab Content */}
+                        <section className="animate-fade-in min-h-[400px]">
+                            {renderTabContent()}
+                        </section>
 
-            // ──────────────────────────────────────
-            // Toast
-            // ──────────────────────────────────────
-            function showToast(message, type = '') {
-                if (toastTimer) clearTimeout(toastTimer);
-                toast.textContent = message;
-                toast.className = 'toast ' + type + ' show';
-                toastTimer = setTimeout(() => {
-                    toast.classList.remove('show');
-                }, 2800);
-            }
+                        {/* Templates Section */}
+                        <section id="templates-section" className="mt-12 mb-10">
+                            <h2 className="text-2xl sm:text-3xl font-bold text-center mb-6">Professional <span className="gradient-text">Resume Templates</span></h2>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                                {templates.map((t, i) => (
+                                    <div key={i} className="glass-card p-5 hover:scale-[1.04] transition-all duration-300 cursor-pointer group">
+                                        <div className={`w-full h-36 rounded-xl bg-gradient-to-br ${t.color} mb-4 flex items-center justify-center text-4xl shadow-lg group-hover:shadow-xl transition-shadow`}>
+                                            {t.icon}
+                                        </div>
+                                        <h3 className="font-semibold text-gray-900 dark:text-white">{t.name}</h3>
+                                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t.desc}</p>
+                                        <button className="mt-3 text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Use Template →</button>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
 
-            // ──────────────────────────────────────
-            // Error Display
-            // ──────────────────────────────────────
-            function showInlineError(element, message) {
-                if (element) {
-                    element.textContent = message;
-                    element.classList.add('visible');
-                }
-            }
+                        {/* SEO Sections */}
+                        <section className="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-5 mb-10">
+                            {[
+                                { title: 'Resume for Fresh Graduates', desc: 'Start your career strong with tailored resumes that highlight education, internships, and projects.', icon: Icons.GraduationCap },
+                                { title: 'Resume for Software Engineers', desc: 'Showcase your technical skills, GitHub projects, and coding expertise with our tech-optimized templates.', icon: Icons.Briefcase },
+                                { title: 'Resume for Nurses', desc: 'Highlight clinical experience, certifications, and patient care achievements with healthcare-specific formats.', icon: Icons.Shield },
+                                { title: 'Resume for Remote Jobs', desc: 'Emphasize self-management, digital communication, and remote collaboration skills.', icon: Icons.Globe },
+                            ].map((item, i) => (
+                                <div key={i} className="glass-card p-5 flex gap-4 items-start hover:scale-[1.02] transition-all duration-300">
+                                    <div className="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center flex-shrink-0">
+                                        <item.icon className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+                                    </div>
+                                    <div>
+                                        <h3 className="font-semibold text-gray-900 dark:text-white">{item.title}</h3>
+                                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{item.desc}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </section>
 
-            function clearInlineError(element) {
-                if (element) {
-                    element.textContent = '';
-                    element.classList.remove('visible');
-                }
-            }
+                        {/* Testimonials */}
+                        <section className="mt-12 mb-10">
+                            <h2 className="text-2xl sm:text-3xl font-bold text-center mb-6">What Our <span className="gradient-text">Users Say</span></h2>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                                {testimonials.map((t, i) => (
+                                    <div key={i} className="glass-card p-5 flex flex-col gap-3">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm">{t.avatar}</div>
+                                            <div>
+                                                <div className="font-semibold text-sm text-gray-900 dark:text-white">{t.name}</div>
+                                                <div className="text-xs text-gray-500 dark:text-gray-400">{t.role}</div>
+                                            </div>
+                                        </div>
+                                        <p className="text-sm text-gray-600 dark:text-gray-300 italic">"{t.text}"</p>
+                                        <div className="flex gap-1 text-amber-400">
+                                            {[...Array(5)].map((_, j) => <Icons.Star key={j} className="w-4 h-4" />)}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
 
-            // ──────────────────────────────────────
-            // API Fetch
-            // ──────────────────────────────────────
-            async function fetchVideoInfo(videoId) {
-                let lastError = null;
-                for (const instance of API_INSTANCES) {
-                    try {
-                        const url = `${instance}/api/v1/videos/${videoId}`;
-                        const controller = new AbortController();
-                        const timeout = setTimeout(() => controller.abort(), 12000);
-                        const response = await fetch(url, {
-                            signal: controller.signal,
-                            headers: { 'Accept': 'application/json' },
-                        });
-                        clearTimeout(timeout);
-                        if (!response.ok) {
-                            throw new Error(`HTTP ${response.status}`);
-                        }
-                        const data = await response.json();
-                        if (!data || data.error) {
-                            throw new Error(data?.error || 'Invalid response');
-                        }
-                        return data;
-                    } catch (err) {
-                        lastError = err;
-                        console.warn(`Instance ${instance} failed:`, err.message);
-                        continue;
-                    }
-                }
-                throw new Error(
-                    lastError?.name === 'AbortError' ?
-                    'Request timed out. Please try again.' :
-                    'Could not fetch video info. The video may be unavailable or all API instances are down. Please try again later.'
-                );
-            }
+                        {/* FAQ */}
+                        <section className="mt-12 mb-10 max-w-3xl mx-auto">
+                            <h2 className="text-2xl sm:text-3xl font-bold text-center mb-6">Frequently Asked <span className="gradient-text">Questions</span></h2>
+                            <div className="space-y-3">
+                                {faqData.map((faq, i) => (
+                                    <div key={i} className="glass-card overflow-hidden">
+                                        <button onClick={() => setExpandedFaq(expandedFaq === i ? null : i)}
+                                            className="w-full p-4 flex items-center justify-between text-left font-medium text-gray-900 dark:text-white">
+                                            {faq.q}
+                                            {expandedFaq === i ? <Icons.ChevronUp className="w-5 h-5 flex-shrink-0 ml-2" /> : <Icons.ChevronDown className="w-5 h-5 flex-shrink-0 ml-2" />}
+                                        </button>
+                                        {expandedFaq === i && (
+                                            <div className="px-4 pb-4 text-sm text-gray-600 dark:text-gray-400 animate-slide-down">
+                                                {faq.a}
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
 
-            // ──────────────────────────────────────
-            // Process API Response
-            // ──────────────────────────────────────
-            function processVideoData(data) {
-                videoData = data;
-                combinedFormats = [];
-                adaptiveAudioFormats = [];
+                        {/* Gamification: Resume Score Badge */}
+                        <section className="mt-12 mb-10 text-center">
+                            <div className="glass-card p-6 sm:p-8 inline-block max-w-md mx-auto">
+                                <Icons.Award className="w-12 h-12 mx-auto text-amber-500 mb-3" />
+                                <h3 className="text-xl font-bold text-gray-900 dark:text-white">Your Resume Score</h3>
+                                <div className="text-5xl font-extrabold gradient-text my-3">87<span className="text-2xl">/100</span></div>
+                                <p className="text-sm text-gray-500 dark:text-gray-400">Your resume is better than <strong className="text-green-600 dark:text-green-400">84%</strong> of users</p>
+                                <button onClick={() => { setActiveTab('ats'); window.scrollTo({ top: 300, behavior: 'smooth' }); }}
+                                    className="btn-primary mt-4 text-sm">Check Your Score</button>
+                            </div>
+                        </section>
+                    </main>
 
-                // Process formatStreams (combined video+audio)
-                if (data.formatStreams && Array.isArray(data.formatStreams)) {
-                    combinedFormats = data.formatStreams
-                        .filter(f => f.url && f.qualityLabel)
-                        .map(f => ({
-                            ...f,
-                            isCombined: true,
-                            qualitySort: parseInt(f.qualityLabel) || 0,
-                        }))
-                        .sort((a, b) => b.qualitySort - a.qualitySort);
-                    // Deduplicate by quality label (keep first/highest bitrate)
-                    const seen = new Set();
-                    combinedFormats = combinedFormats.filter(f => {
-                        const key = f.qualityLabel + '|' + (f.container || '');
-                        if (seen.has(key)) return false;
-                        seen.add(key);
-                        return true;
-                    });
-                }
+                    {/* Footer */}
+                    <footer className="border-t border-gray-200 dark:border-gray-800 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm pb-20 sm:pb-8">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                                <div className="flex items-center gap-2">
+                                    <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+                                        <Icons.Sparkles className="w-4 h-4 text-white" />
+                                    </div>
+                                    <span className="font-bold text-gray-900 dark:text-white">ResumeAI</span>
+                                </div>
+                                <p className="text-xs text-gray-500 dark:text-gray-400">© 2024 ResumeAI. All rights reserved. | Privacy Policy | Terms of Service</p>
+                            </div>
+                        </div>
+                    </footer>
 
-                // Process adaptiveFormats for audio-only
-                if (data.adaptiveFormats && Array.isArray(data.adaptiveFormats)) {
-                    adaptiveAudioFormats = data.adaptiveFormats
-                        .filter(f => f.url && f.type && f.type.startsWith('audio/'))
-                        .map(f => ({
-                            ...f,
-                            isAudio: true,
-                            bitrateSort: f.bitrate || 0,
-                        }))
-                        .sort((a, b) => b.bitrateSort - a.bitrateSort);
-                    // Deduplicate by container and similar bitrate
-                    const seenAudio = new Set();
-                    adaptiveAudioFormats = adaptiveAudioFormats.filter(f => {
-                        const key = (f.container || '') + '|' + Math.round((f.bitrate || 0) / 10000);
-                        if (seenAudio.has(key)) return false;
-                        seenAudio.add(key);
-                        return true;
-                    });
-                }
+                    {/* Mobile Bottom Navigation */}
+                    <div className="show-mobile-only fixed bottom-0 left-0 right-0 z-50 glass border-t border-gray-200/40 dark:border-gray-700/30"
+                        style={{ paddingBottom: 'var(--safe-bottom)' }}>
+                        <div className="flex items-center justify-around py-2 px-2">
+                            {mobileNavTabs.map(t => (
+                                <button key={t.id} onClick={() => { setActiveTab(t.id); window.scrollTo({ top: 250, behavior: 'smooth' }); }}
+                                    className={`flex flex-col items-center gap-1 px-3 py-2 rounded-xl transition-all ${
+                                        activeTab === t.id ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30' : 'text-gray-500 dark:text-gray-400'
+                                    }`}>
+                                    <t.icon className="w-5 h-5" />
+                                    <span className="text-[10px] font-medium">{t.label}</span>
+                                </button>
+                            ))}
+                            <button onClick={() => setDarkMode(!darkMode)}
+                                className="flex flex-col items-center gap-1 px-3 py-2 rounded-xl text-gray-500 dark:text-gray-400">
+                                {darkMode ? <Icons.Sun className="w-5 h-5 text-amber-400" /> : <Icons.Moon className="w-5 h-5" />}
+                                <span className="text-[10px] font-medium">Theme</span>
+                            </button>
+                        </div>
+                    </div>
 
-                // Set defaults
-                selectedQuality = combinedFormats.length > 0 ? combinedFormats[0] : null;
-                selectedVideoFormat = combinedFormats.length > 0 ? combinedFormats[0] : null;
-                selectedAudioFormat = adaptiveAudioFormats.length > 0 ? adaptiveAudioFormats[0] : null;
-                isAudioOnly = false;
-                audioOnlyToggle.checked = false;
-                updateFormatUI();
-            }
+                    {/* Sticky Bottom CTA - Mobile */}
+                    <div className="show-mobile-only fixed bottom-[72px] left-4 right-4 z-40 animate-slide-up"
+                        style={{ paddingBottom: 'var(--safe-bottom)' }}>
+                        <button onClick={() => { setActiveTab('builder'); window.scrollTo({ top: 250, behavior: 'smooth' }); }}
+                            className="btn-primary w-full flex items-center justify-center gap-2 py-3 text-base shadow-2xl">
+                            <Icons.Sparkles className="w-5 h-5" /> Generate Resume Now
+                        </button>
+                    </div>
 
-            // ──────────────────────────────────────
-            // Update Format UI
-            // ──────────────────────────────────────
-            function updateFormatUI() {
-                // Clear previous
-                qualityChips.innerHTML = '';
-                videoFormatChips.innerHTML = '';
-                audioFormatChips.innerHTML = '';
+                    {/* Bottom Sheet Overlay */}
+                    <div className={`bottom-sheet-overlay ${bottomSheetOpen ? 'open' : ''}`}
+                        onClick={() => setBottomSheetOpen(false)} />
 
-                if (isAudioOnly) {
-                    // Hide video groups, show audio group
-                    videoQualityGroup.style.display = 'none';
-                    videoFormatGroup.style.display = 'none';
-                    audioFormatGroup.style.display = 'block';
+                    {/* Bottom Sheet */}
+                    <div className={`bottom-sheet ${bottomSheetOpen ? 'open' : ''}`}>
+                        <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+                            <h3 className="font-semibold text-gray-900 dark:text-white text-lg">Result</h3>
+                            <button onClick={() => setBottomSheetOpen(false)}
+                                className="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 transition-all">
+                                <Icons.X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <div className="p-4 max-h-[60vh] overflow-y-auto scrollbar-hide">
+                            {bottomSheetContent === 'resume' && generatedResume && (
+                                <div className="space-y-3">
+                                    <Badge color="green"><Icons.CheckCircle className="w-3 h-3" /> Generated</Badge>
+                                    <h4 className="font-bold text-gray-900 dark:text-white">{generatedResume.summary}</h4>
+                                    <div className="flex flex-wrap gap-2">
+                                        {generatedResume.enhancedSkills.map((s, i) => <Badge key={i}>{s}</Badge>)}
+                                    </div>
+                                    <div className="space-y-2 mt-3">
+                                        {generatedResume.bulletPoints.map((bp, i) => (
+                                            <div key={i} className="flex gap-2 text-sm text-gray-700 dark:text-gray-300">
+                                                <Icons.CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                                                {bp}
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <pre className="text-xs bg-gray-100 dark:bg-gray-800 p-4 rounded-xl whitespace-pre-wrap font-mono text-gray-700 dark:text-gray-300 mt-4">{generatedResume.formattedResume}</pre>
+                                    <button onClick={() => copyToClipboard(generatedResume.formattedResume)}
+                                        className="btn-secondary flex items-center gap-2 w-full justify-center mt-3">
+                                        <Icons.Copy className="w-4 h-4" /> Copy Resume
+                                    </button>
+                                </div>
+                            )}
+                            {bottomSheetContent === 'ats' && atsResult && (
+                                <div className="space-y-4">
+                                    <div className="text-center">
+                                        <div className="text-5xl font-extrabold gradient-text">{atsResult.overall}%</div>
+                                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">ATS Compatibility Score</p>
+                                        <p className="text-xs text-green-600 dark:text-green-400 mt-1">Better than {atsResult.comparisonPercent}% of resumes</p>
+                                    </div>
+                                    <ProgressBar value={atsResult.keywordScore} label="Keyword Optimization" color="indigo" />
+                                    <ProgressBar value={atsResult.formattingScore} label="Formatting" color="green" />
+                                    <ProgressBar value={atsResult.readabilityScore} label="Readability" color="amber" />
+                                    <div>
+                                        <h5 className="font-semibold text-sm text-gray-900 dark:text-white mb-2">✅ Keywords Found</h5>
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {atsResult.keywordsFound.map((k, i) => <Badge key={i} color="green">{k}</Badge>)}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h5 className="font-semibold text-sm text-gray-900 dark:text-white mb-2">⚠️ Missing Keywords</h5>
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {atsResult.missingKeywords.map((k, i) => <Badge key={i} color="amber">{k}</Badge>)}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h5 className="font-semibold text-sm text-gray-900 dark:text-white mb-2">💡 Improvement Suggestions</h5>
+                                        {atsResult.suggestions.map((s, i) => (
+                                            <div key={i} className="flex gap-2 text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                                <Icons.AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
+                                                {s}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                            {bottomSheetContent === 'cover' && coverLetter && (
+                                <div className="space-y-3">
+                                    <Badge color="green"><Icons.CheckCircle className="w-3 h-3" /> Generated</Badge>
+                                    <pre className="text-sm bg-gray-100 dark:bg-gray-800 p-4 rounded-xl whitespace-pre-wrap font-sans text-gray-700 dark:text-gray-300 leading-relaxed">{coverLetter}</pre>
+                                    <button onClick={() => copyToClipboard(coverLetter)}
+                                        className="btn-secondary flex items-center gap-2 w-full justify-center">
+                                        <Icons.Copy className="w-4 h-4" /> Copy Cover Letter
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
 
-                    // Render audio format chips
-                    if (adaptiveAudioFormats.length === 0) {
-                        audioFormatChips.innerHTML =
-                            '<span style="color:var(--text-muted);font-size:0.82rem;">No audio-only formats available.</span>';
-                        selectedAudioFormat = null;
-                    } else {
-                        adaptiveAudioFormats.forEach((fmt, idx) => {
-                            const chip = document.createElement('div');
-                            chip.className = 'audio-chip';
-                            if (selectedAudioFormat && selectedAudioFormat.itag === fmt.itag) {
-                                chip.classList.add('selected');
-                            }
-                            const containerLabel = getAudioContainerLabel(fmt.container);
-                            const bitrateStr = fmt.bitrate ? Math.round(fmt.bitrate / 1000) +
-                                ' kbps' : '';
-                            const sizeStr = fmt.size ? ' · ' + formatFileSize(fmt.size) : '';
-                            chip.innerHTML =
-                                `${containerLabel}<span class="bitrate">${bitrateStr}${sizeStr}</span>`;
-                            chip.addEventListener('click', () => {
-                                document.querySelectorAll('.audio-chip').forEach(c =>
-                                    c.classList.remove('selected'));
-                                chip.classList.add('selected');
-                                selectedAudioFormat = fmt;
-                                updateDownloadButton();
-                            });
-                            audioFormatChips.appendChild(chip);
-                        });
-                        if (!selectedAudioFormat || !adaptiveAudioFormats.find(f => f.itag ===
-                                selectedAudioFormat.itag)) {
-                            selectedAudioFormat = adaptiveAudioFormats[0];
-                            const firstChip = audioFormatChips.querySelector('.audio-chip');
-                            if (firstChip) firstChip.classList.add('selected');
-                        }
-                    }
-                } else {
-                    // Show video groups, hide audio group
-                    videoQualityGroup.style.display = 'block';
-                    videoFormatGroup.style.display = 'block';
-                    audioFormatGroup.style.display = 'none';
+                    {/* Loading Overlay */}
+                    {loading && (
+                        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/20 dark:bg-black/40 backdrop-blur-sm">
+                            <div className="glass-card p-8 flex flex-col items-center gap-4 animate-scale-in">
+                                <div className="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+                                <p className="text-sm font-medium text-gray-700 dark:text-gray-300">AI is working its magic...</p>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
 
-                    // Render quality chips
-                    if (combinedFormats.length === 0) {
-                        qualityChips.innerHTML =
-                            '<span style="color:var(--text-muted);font-size:0.82rem;">No combined formats available. Try audio-only mode.</span>';
-                        selectedQuality = null;
-                        selectedVideoFormat = null;
-                    } else {
-                        // Get unique qualities
-                        const qualityMap = new Map();
-                        combinedFormats.forEach(f => {
-                            const q = f.qualityLabel;
-                            if (!qualityMap.has(q)) qualityMap.set(q, []);
-                            qualityMap.get(q).push(f);
-                        });
+        // ─── Resume Builder Form ──────────────────────────────
+        const ResumeBuilderForm = ({ form, setForm, onGenerate, loading, generated }) => {
+            const update = (key) => (e) => setForm(prev => ({ ...prev, [key]: e.target.value }));
+            return (
+                <div className="glass-card p-5 sm:p-7">
+                    <h3 className="text-xl font-bold mb-1 text-gray-900 dark:text-white flex items-center gap-2">
+                        <Icons.FileText className="w-6 h-6 text-indigo-500" /> AI Resume Builder
+                    </h3>
+                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-5">Fill in your details and let AI craft a professional resume</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <InputField label="Full Name" value={form.fullName} onChange={update('fullName')} placeholder="John Doe" />
+                        <InputField label="Job Title" value={form.jobTitle} onChange={update('jobTitle')} placeholder="Software Engineer" />
+                        <div className="sm:col-span-2">
+                            <InputField label="Skills (comma-separated)" value={form.skills} onChange={update('skills')} placeholder="React, Node.js, TypeScript, AWS" />
+                        </div>
+                        <div className="sm:col-span-2">
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Work Experience</label>
+                            <textarea value={form.workExperience} onChange={update('workExperience')} rows={3}
+                                placeholder="Senior Developer at Tech Corp (2020-Present)&#10;• Led team of 8 engineers&#10;• Delivered projects worth $2M+"
+                                className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm resize-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+                        </div>
+                        <div className="sm:col-span-2">
+                            <InputField label="Education" value={form.education} onChange={update('education')} placeholder="B.S. Computer Science, Stanford University" />
+                        </div>
+                        <InputField label="Certifications" value={form.certifications} onChange={update('certifications')} placeholder="PMP, AWS Certified" />
+                        <InputField label="Languages" value={form.languages} onChange={update('languages')} placeholder="English (Native), Spanish (Fluent)" />
+                    </div>
+                    <button onClick={onGenerate} disabled={loading}
+                        className="btn-primary mt-6 w-full sm:w-auto flex items-center justify-center gap-2">
+                        <Icons.Sparkles className="w-5 h-5" /> {loading ? 'Generating...' : 'Generate Resume'}
+                    </button>
+                </div>
+            );
+        };
 
-                        const qualities = [...qualityMap.keys()].sort((a, b) => (parseInt(b) || 0) - (
-                            parseInt(a) || 0));
+        const InputField = ({ label, value, onChange, placeholder, type = 'text' }) => (
+            <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">{label}</label>
+                <input type={type} value={value} onChange={onChange} placeholder={placeholder}
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all" />
+            </div>
+        );
 
-                        qualities.forEach(q => {
-                            const formats = qualityMap.get(q);
-                            const chip = document.createElement('div');
-                            chip.className = 'chip';
-                            chip.dataset.quality = q;
-                            if (selectedQuality && selectedQuality.qualityLabel === q) {
-                                chip.classList.add('selected');
-                            }
-                            const badge = getQualityBadge(q);
-                            chip.innerHTML = `${q} ${badge}`;
-                            chip.addEventListener('click', () => {
-                                document.querySelectorAll('#qualityChips .chip').forEach(c =>
-                                    c.classList.remove('selected'));
-                                chip.classList.add('selected');
-                                selectedQuality = formats[0]; // Default to first format for this quality
-                                // Also update video format selection
-                                updateVideoFormatChipsForQuality(q, formats);
-                                updateDownloadButton();
-                            });
-                            qualityChips.appendChild(chip);
-                        });
+        // ─── ATS Checker Panel ────────────────────────────────
+        const ATSCheckerPanel = ({ input, setInput, onCheck, loading, result }) => (
+            <div className="glass-card p-5 sm:p-7">
+                <h3 className="text-xl font-bold mb-1 text-gray-900 dark:text-white flex items-center gap-2">
+                    <Icons.Target className="w-6 h-6 text-indigo-500" /> ATS Resume Checker
+                </h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-5">Paste your resume to get an instant ATS compatibility score</p>
+                <textarea value={input} onChange={e => setInput(e.target.value)} rows={8}
+                    placeholder="Paste your full resume text here..."
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm resize-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+                <button onClick={onCheck} disabled={loading}
+                    className="btn-primary mt-4 w-full sm:w-auto flex items-center justify-center gap-2">
+                    <Icons.TrendingUp className="w-5 h-5" /> {loading ? 'Analyzing...' : 'Check ATS Score'}
+                </button>
+                {result && (
+                    <div className="mt-6 space-y-4 animate-slide-up">
+                        <div className="text-center">
+                            <div className="text-5xl font-extrabold gradient-text">{result.overall}%</div>
+                            <p className="text-sm text-gray-500 dark:text-gray-400">Better than {result.comparisonPercent}% of users</p>
+                        </div>
+                        <ProgressBar value={result.keywordScore} label="Keywords" color="indigo" />
+                        <ProgressBar value={result.formattingScore} label="Formatting" color="green" />
+                        <ProgressBar value={result.readabilityScore} label="Readability" color="amber" />
+                    </div>
+                )}
+            </div>
+        );
 
-                        // Set initial quality
-                        if (!selectedQuality || !combinedFormats.find(f => f.itag === selectedQuality
-                                .itag)) {
-                            selectedQuality = combinedFormats[0];
-                        }
-                        const initialQuality = selectedQuality.qualityLabel;
-                        const initialFormats = qualityMap.get(initialQuality) || [selectedQuality];
-                        updateVideoFormatChipsForQuality(initialQuality, initialFormats);
-                    }
-                }
-                updateDownloadButton();
-            }
+        // ─── Cover Letter Panel ──────────────────────────────
+        const CoverLetterPanel = ({ form, setForm, onGenerate, loading, result, onCopy }) => {
+            const update = (key) => (e) => setForm(prev => ({ ...prev, [key]: e.target.value }));
+            return (
+                <div className="glass-card p-5 sm:p-7">
+                    <h3 className="text-xl font-bold mb-1 text-gray-900 dark:text-white flex items-center gap-2">
+                        <Icons.Mail className="w-6 h-6 text-indigo-500" /> AI Cover Letter Generator
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                        <InputField label="Company Name" value={form.companyName} onChange={update('companyName')} placeholder="Google" />
+                        <InputField label="Job Title" value={form.jobTitle} onChange={update('jobTitle')} placeholder="Product Manager" />
+                        <div className="sm:col-span-2">
+                            <InputField label="Your Experience Summary" value={form.experience} onChange={update('experience')} placeholder="5 years in product management, launched 3 products..." />
+                        </div>
+                    </div>
+                    <button onClick={onGenerate} disabled={loading} className="btn-primary mt-4 flex items-center gap-2">
+                        <Icons.Send className="w-5 h-5" /> {loading ? 'Writing...' : 'Generate Cover Letter'}
+                    </button>
+                    {result && (
+                        <div className="mt-5 animate-slide-up">
+                            <pre className="text-sm bg-gray-100 dark:bg-gray-800 p-4 rounded-xl whitespace-pre-wrap font-sans text-gray-700 dark:text-gray-300 leading-relaxed">{result}</pre>
+                            <button onClick={onCopy} className="btn-secondary mt-3 flex items-center gap-2"><Icons.Copy className="w-4 h-4" /> Copy</button>
+                        </div>
+                    )}
+                </div>
+            );
+        };
 
-            function updateVideoFormatChipsForQuality(qualityLabel, formats) {
-                videoFormatChips.innerHTML = '';
-                if (!formats || formats.length === 0) {
-                    videoFormatChips.innerHTML =
-                        '<span style="color:var(--text-muted);font-size:0.82rem;">No formats for this quality.</span>';
-                    selectedVideoFormat = null;
-                    return;
-                }
-                formats.forEach((fmt, idx) => {
-                    const chip = document.createElement('div');
-                    chip.className = 'chip';
-                    if (selectedVideoFormat && selectedVideoFormat.itag === fmt.itag) {
-                        chip.classList.add('selected');
-                    }
-                    const containerLabel = getContainerLabel(fmt.container);
-                    const sizeStr = fmt.size ? ' · ' + formatFileSize(fmt.size) : '';
-                    chip.textContent = containerLabel + sizeStr;
-                    chip.addEventListener('click', () => {
-                        document.querySelectorAll('#videoFormatChips .chip').forEach(c => c
-                            .classList.remove('selected'));
-                        chip.classList.add('selected');
-                        selectedVideoFormat = fmt;
-                        selectedQuality = fmt; // Sync quality with selected format
-                        updateDownloadButton();
-                    });
-                    videoFormatChips.appendChild(chip);
-                });
-                // Sync selectedVideoFormat
-                if (!selectedVideoFormat || !formats.find(f => f.itag === selectedVideoFormat.itag)) {
-                    selectedVideoFormat = formats[0];
-                    const firstChip = videoFormatChips.querySelector('.chip');
-                    if (firstChip) firstChip.classList.add('selected');
-                }
-                if (selectedVideoFormat) {
-                    selectedQuality = selectedVideoFormat;
-                }
-            }
+        // ─── Summary Panel ────────────────────────────────────
+        const SummaryPanel = ({ jobTitle, setJobTitle, onGenerate, loading, summaries, onCopy }) => (
+            <div className="glass-card p-5 sm:p-7">
+                <h3 className="text-xl font-bold mb-1 text-gray-900 dark:text-white flex items-center gap-2">
+                    <Icons.Sparkles className="w-6 h-6 text-indigo-500" /> Professional Summary Generator
+                </h3>
+                <div className="mt-4">
+                    <InputField label="Target Job Title" value={jobTitle} onChange={e => setJobTitle(e.target.value)} placeholder="Data Scientist" />
+                </div>
+                <button onClick={onGenerate} disabled={loading} className="btn-primary mt-4 flex items-center gap-2">
+                    <Icons.RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} /> {loading ? 'Generating...' : 'Generate Summaries'}
+                </button>
+                {summaries.length > 0 && (
+                    <div className="mt-5 space-y-3 animate-slide-up">
+                        {summaries.map((s, i) => (
+                            <div key={i} className="p-4 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex justify-between items-start gap-3 group">
+                                <p className="text-sm text-gray-700 dark:text-gray-300">{s}</p>
+                                <button onClick={() => onCopy(s)} className="opacity-0 group-hover:opacity-100 transition-opacity p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 flex-shrink-0"><Icons.Copy className="w-4 h-4" /></button>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+        );
 
-            function updateDownloadButton() {
-                if (isAudioOnly) {
-                    downloadBtn.disabled = !selectedAudioFormat || !selectedAudioFormat.url;
-                } else {
-                    downloadBtn.disabled = !selectedVideoFormat || !selectedVideoFormat.url;
-                }
-            }
+        // ─── Rewrite Panel ────────────────────────────────────
+        const RewritePanel = ({ input, setInput, onRewrite, loading, output, onCopy }) => (
+            <div className="glass-card p-5 sm:p-7">
+                <h3 className="text-xl font-bold mb-1 text-gray-900 dark:text-white flex items-center gap-2">
+                    <Icons.Edit3 className="w-6 h-6 text-indigo-500" /> Resume Bullet Rewriter
+                </h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Transform weak resume sentences into powerful achievement-based bullet points</p>
+                <textarea value={input} onChange={e => setInput(e.target.value)} rows={3}
+                    placeholder="e.g., 'I was responsible for managing the team and making sure projects got done on time'"
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm resize-none focus:ring-2 focus:ring-indigo-500" />
+                <button onClick={onRewrite} disabled={loading} className="btn-primary mt-4 flex items-center gap-2">
+                    <Icons.Zap className="w-5 h-5" /> {loading ? 'Rewriting...' : 'Rewrite Bullet'}
+                </button>
+                {output && (
+                    <div className="mt-5 p-4 rounded-xl bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 border border-indigo-200 dark:border-indigo-800 animate-scale-in">
+                        <div className="flex justify-between items-start gap-3">
+                            <p className="text-sm font-medium text-gray-800 dark:text-gray-200">{output}</p>
+                            <button onClick={onCopy} className="p-2 rounded-lg hover:bg-white/50 dark:hover:bg-gray-800/50 flex-shrink-0"><Icons.Copy className="w-4 h-4" /></button>
+                        </div>
+                    </div>
+                )}
+            </div>
+        );
 
-            // ──────────────────────────────────────
-            // Display Video Info
-            // ──────────────────────────────────────
-            function displayVideoInfo(data) {
-                // Thumbnail
-                const thumbUrl = data.videoThumbnails?.find(t => t.quality === 'medium')?.url ||
-                    data.videoThumbnails?.[0]?.url ||
-                    `https://img.youtube.com/vi/${data.videoId}/mqdefault.jpg`;
-                thumbnailImg.src = thumbUrl;
-                thumbnailImg.alt = data.title || 'Video thumbnail';
-                thumbnailImg.onerror = function() {
-                    this.src = `https://img.youtube.com/vi/${data.videoId}/hqdefault.jpg`;
-                };
+        // ─── Interview Questions Panel ────────────────────────
+        const InterviewPanel = ({ role, setRole, onGenerate, loading, questions }) => (
+            <div className="glass-card p-5 sm:p-7">
+                <h3 className="text-xl font-bold mb-1 text-gray-900 dark:text-white flex items-center gap-2">
+                    <Icons.HelpCircle className="w-6 h-6 text-indigo-500" /> AI Interview Question Generator
+                </h3>
+                <div className="mt-4">
+                    <InputField label="Job Role" value={role} onChange={e => setRole(e.target.value)} placeholder="Senior Marketing Manager" />
+                </div>
+                <button onClick={onGenerate} disabled={loading} className="btn-primary mt-4 flex items-center gap-2">
+                    <Icons.MessageSquare className="w-5 h-5" /> {loading ? 'Thinking...' : 'Generate Questions'}
+                </button>
+                {questions.length > 0 && (
+                    <div className="mt-5 space-y-3 animate-slide-up">
+                        {questions.map((q, i) => (
+                            <div key={i} className="flex gap-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-800">
+                                <span className="w-7 h-7 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs font-bold flex-shrink-0">{i + 1}</span>
+                                <p className="text-sm text-gray-700 dark:text-gray-300">{q}</p>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+        );
 
-                // Duration
-                const durStr = formatDuration(data.lengthSeconds);
-                durationBadge.textContent = durStr || '';
+        // ─── Roast Panel ──────────────────────────────────────
+        const RoastPanel = ({ input, setInput, onRoast, loading, output }) => (
+            <div className="glass-card p-5 sm:p-7">
+                <h3 className="text-xl font-bold mb-1 text-gray-900 dark:text-white flex items-center gap-2">
+                    <Icons.Flame className="w-6 h-6 text-orange-500" /> Roast My Resume 🔥
+                </h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Get brutally honest (and funny) feedback on your resume</p>
+                <textarea value={input} onChange={e => setInput(e.target.value)} rows={5}
+                    placeholder="Paste your resume here for a spicy roast..."
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm resize-none focus:ring-2 focus:ring-orange-500" />
+                <button onClick={onRoast} disabled={loading} className="btn-primary mt-4 flex items-center gap-2 bg-gradient-to-r from-orange-500 to-red-500 shadow-orange-500/30">
+                    <Icons.Flame className="w-5 h-5" /> {loading ? 'Roasting...' : 'Roast My Resume'}
+                </button>
+                {output && (
+                    <div className="mt-5 p-4 rounded-xl bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 animate-scale-in">
+                        <p className="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-wrap">{output}</p>
+                    </div>
+                )}
+            </div>
+        );
 
-                // Title
-                videoTitle.textContent = data.title || 'Untitled Video';
+        // ─── Templates Section ────────────────────────────────
+        const TemplatesSection = () => (
+            <div className="glass-card p-5 sm:p-7">
+                <h3 className="text-xl font-bold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+                    <Icons.Layout className="w-6 h-6 text-indigo-500" /> Resume Templates
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    {templates.map((t, i) => (
+                        <div key={i} className="p-5 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-all cursor-pointer group">
+                            <div className={`w-full h-28 rounded-xl bg-gradient-to-br ${t.color} mb-3 flex items-center justify-center text-3xl shadow-md group-hover:shadow-lg transition-shadow`}>{t.icon}</div>
+                            <h4 className="font-semibold text-gray-900 dark:text-white">{t.name}</h4>
+                            <p className="text-sm text-gray-500 dark:text-gray-400">{t.desc}</p>
+                            <button className="mt-2 text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Preview Template →</button>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
 
-                // Channel
-                videoChannel.textContent = data.author || 'Unknown Channel';
-
-                // Extra info
-                const views = data.viewCount ? Number(data.viewCount).toLocaleString() + ' views' : '';
-                const date = data.publishedText || '';
-                videoExtra.textContent = [views, date].filter(Boolean).join(' · ');
-
-                videoInfoCard.classList.add('visible');
-                formatSection.classList.add('visible');
-            }
-
-            // ──────────────────────────────────────
-            // Trigger Download
-            // ──────────────────────────────────────
-            function triggerDownload() {
-                clearInlineError(downloadErrorInline);
-                let targetFormat = null;
-                let fileExtension = 'mp4';
-
-                if (isAudioOnly) {
-                    targetFormat = selectedAudioFormat;
-                    if (!targetFormat || !targetFormat.url) {
-                        showInlineError(downloadErrorInline, 'Please select an audio format.');
-                        return;
-                    }
-                    fileExtension = targetFormat.container || 'm4a';
-                    if (fileExtension === 'mp4') fileExtension = 'm4a';
-                } else {
-                    targetFormat = selectedVideoFormat;
-                    if (!targetFormat || !targetFormat.url) {
-                        showInlineError(downloadErrorInline, 'Please select a video quality and format.');
-                        return;
-                    }
-                    fileExtension = targetFormat.container || 'mp4';
-                }
-
-                const title = sanitizeFilename(videoData?.title || 'video');
-                const filename = `${title}.${fileExtension}`;
-                const downloadUrl = targetFormat.url;
-
-                // Attempt download via anchor element
-                try {
-                    const a = document.createElement('a');
-                    a.href = downloadUrl;
-                    a.download = filename;
-                    a.target = '_blank';
-                    a.rel = 'noopener noreferrer';
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    showToast('✅ Download started!', 'success');
-                } catch (err) {
-                    // Fallback: open in new tab
-                    try {
-                        window.open(downloadUrl, '_blank');
-                        showToast('📥 Opening download link...', 'success');
-                    } catch (err2) {
-                        showInlineError(downloadErrorInline,
-                            'Unable to start download. Try copying the link manually.');
-                        showToast('❌ Download failed. Try again.', 'error');
-                    }
-                }
-            }
-
-            // ──────────────────────────────────────
-            // Main Fetch Flow
-            // ──────────────────────────────────────
-            async function handleFetch() {
-                const url = urlInput.value.trim();
-                clearInlineError(errorInline);
-                clearInlineError(downloadErrorInline);
-
-                if (!url) {
-                    showInlineError(errorInline, 'Please enter a YouTube URL.');
-                    urlInput.focus();
-                    return;
-                }
-
-                const videoId = extractVideoId(url);
-                if (!videoId) {
-                    showInlineError(errorInline,
-                        'Invalid YouTube URL. Please enter a valid link (e.g., https://youtube.com/watch?v=...).'
-                        );
-                    urlInput.focus();
-                    return;
-                }
-
-                // Reset UI
-                videoInfoCard.classList.remove('visible');
-                formatSection.classList.remove('visible');
-                videoData = null;
-                combinedFormats = [];
-                adaptiveAudioFormats = [];
-                selectedQuality = null;
-                selectedVideoFormat = null;
-                selectedAudioFormat = null;
-                isAudioOnly = false;
-                audioOnlyToggle.checked = false;
-                downloadBtn.disabled = true;
-
-                // Loading state
-                fetchBtn.classList.add('loading');
-                fetchBtn.disabled = true;
-
-                try {
-                    const data = await fetchVideoInfo(videoId);
-                    processVideoData(data);
-                    displayVideoInfo(data);
-                    showToast('✅ Video info loaded!', 'success');
-                } catch (err) {
-                    console.error('Fetch error:', err);
-                    showInlineError(errorInline, '❌ ' + (err.message ||
-                        'Failed to fetch video info. Please check the URL and try again.'));
-                    videoInfoCard.classList.remove('visible');
-                    formatSection.classList.remove('visible');
-                    showToast('❌ ' + (err.message || 'Failed to load video'), 'error');
-                } finally {
-                    fetchBtn.classList.remove('loading');
-                    fetchBtn.disabled = false;
-                }
-            }
-
-            // ──────────────────────────────────────
-            // Event Listeners
-            // ──────────────────────────────────────
-            fetchBtn.addEventListener('click', handleFetch);
-
-            urlInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleFetch();
-                }
-            });
-
-            urlInput.addEventListener('input', () => {
-                if (urlInput.value.trim()) {
-                    clearBtn.classList.add('visible');
-                } else {
-                    clearBtn.classList.remove('visible');
-                }
-                clearInlineError(errorInline);
-            });
-
-            clearBtn.addEventListener('click', () => {
-                urlInput.value = '';
-                clearBtn.classList.remove('visible');
-                clearInlineError(errorInline);
-                urlInput.focus();
-            });
-
-            pasteBtn.addEventListener('click', async () => {
-                try {
-                    const text = await navigator.clipboard.readText();
-                    if (text) {
-                        urlInput.value = text.trim();
-                        clearBtn.classList.add('visible');
-                        clearInlineError(errorInline);
-                        showToast('📋 Link pasted!', '');
-                    }
-                } catch (err) {
-                    // Clipboard API not available, focus input for manual paste
-                    urlInput.focus();
-                    showToast('Please paste the link manually', '');
-                }
-            });
-
-            audioOnlyToggle.addEventListener('change', () => {
-                isAudioOnly = audioOnlyToggle.checked;
-                updateFormatUI();
-                updateDownloadButton();
-                clearInlineError(downloadErrorInline);
-            });
-
-            downloadBtn.addEventListener('click', triggerDownload);
-
-            // Mobile: handle paste from clipboard on input focus
-            urlInput.addEventListener('focus', () => {
-                if (!urlInput.value.trim() && navigator.clipboard?.readText) {
-                    // Don't auto-paste, but make it easy
-                    urlInput.select();
-                }
-            });
-
-            // ──────────────────────────────────────
-            // Initial state
-            // ──────────────────────────────────────
-            downloadBtn.disabled = true;
-            clearBtn.classList.remove('visible');
-
-            // Auto-focus input on load (desktop only to avoid mobile keyboard pop)
-            if (window.innerWidth > 768) {
-                setTimeout(() => urlInput.focus(), 500);
-            }
-
-            console.log('🚀 YouTube Video Downloader ready!');
-            console.log('   Supports: youtube.com, youtu.be, shorts, mobile URLs');
-            console.log('   Features: Quality selection, format selection, audio-only mode');
-        })();
+        // ─── Render App ───────────────────────────────────────
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+        console.log('🚀 ResumeAI loaded successfully! All features ready.');
+        console.log('📊 Stats: 2.3M+ resumes | 94% ATS success | 120K daily users');
+        console.log('✨ Try: Resume Builder | ATS Checker | Cover Letters | Roast Me | Interview Questions');
     </script>
 </body>
 </html>
