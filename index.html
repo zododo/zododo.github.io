@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>YouTube Video Downloader</title>
+    <style>
+        :root {
+            --bg: #0a0a12;
+            --surface: #151522;
+            --surface-2: #1e1e32;
+            --surface-3: #282840;
+            --text: #e8e8f0;
+            --text-secondary: #a0a0bb;
+            --text-muted: #6b6b85;
+            --accent: #ff3b5c;
+            --accent-glow: #ff3b5c55;
+            --accent-2: #ff6b81;
+            --green: #2ed573;
+            --green-bg: #2ed57320;
+            --blue: #4d90fe;
+            --blue-bg: #4d90fe20;
+            --orange: #ff9f43;
+            --orange-bg: #ff9f4320;
+            --purple: #a55eea;
+            --purple-bg: #a55eea20;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-xs: 8px;
+            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.5);
+            --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --font-mono: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+            --safe-bottom: env(safe-area-inset-bottom, 16px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 16px;
+            padding-bottom: calc(16px + var(--safe-bottom));
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+            background-image:
+                radial-gradient(ellipse at 50% 0%, rgba(255, 59, 92, 0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 100%, rgba(77, 144, 254, 0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 20% 80%, rgba(165, 94, 234, 0.03) 0%, transparent 50%);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 560px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding-top: 10px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 8px 0;
+        }
+        .header .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ff3b5c, #ff6b81, #ff3b5c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header .logo svg {
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
+        }
+        .header .subtitle {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+            letter-spacing: 0.3px;
+        }
+
+        /* Card */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: var(--shadow-card);
+            transition: all var(--transition);
+        }
+        .card.accent-border {
+            border-left: 3px solid var(--accent);
+        }
+
+        /* Input Section */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .input-wrapper {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 44px 14px 16px;
+            background: var(--surface-2);
+            border: 2px solid transparent;
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all var(--transition);
+            outline: none;
+            letter-spacing: 0.2px;
+        }
+        .input-wrapper input::placeholder {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+        .input-wrapper input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 6px var(--accent-glow);
+            background: var(--surface-3);
+        }
+        .input-wrapper .clear-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+            width: 30px;
+            height: 30px;
+        }
+        .input-wrapper .clear-btn.visible {
+            display: flex;
+        }
+        .input-wrapper .clear-btn:hover {
+            color: var(--text);
+            background: var(--surface-3);
+        }
+        .paste-btn {
+            padding: 14px 18px;
+            background: var(--surface-2);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            transition: all var(--transition);
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .paste-btn:hover {
+            background: var(--surface-3);
+            color: var(--text);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .paste-btn:active {
+            transform: scale(0.96);
+        }
+        .fetch-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #ff3b5c, #e8334f);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.3px;
+            transition: all var(--transition);
+            font-family: inherit;
+            box-shadow: 0 8px 25px rgba(255, 59, 92, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .fetch-btn:hover {
+            box-shadow: 0 12px 35px rgba(255, 59, 92, 0.45);
+            transform: translateY(-1px);
+        }
+        .fetch-btn:active {
+            transform: scale(0.97);
+            box-shadow: 0 4px 15px rgba(255, 59, 92, 0.3);
+        }
+        .fetch-btn:disabled {
+            background: #444;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+            color: #999;
+        }
+        .fetch-btn .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2.5px solid transparent;
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin-right: 8px;
+        }
+        .fetch-btn.loading .spinner {
+            display: inline-block;
+        }
+        .fetch-btn.loading .btn-text {
+            display: none;
+        }
+        .fetch-btn.loading::after {
+            content: 'Fetching...';
+            display: inline;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Video Info Card */
+        .video-info-card {
+            display: none;
+            animation: fadeSlideIn 0.4s ease;
+        }
+        .video-info-card.visible {
+            display: block;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .video-preview {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+        .thumbnail-container {
+            position: relative;
+            flex-shrink: 0;
+            width: 160px;
+            height: 90px;
+            border-radius: var(--radius-xs);
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+        .thumbnail-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .thumbnail-container .duration-badge {
+            position: absolute;
+            bottom: 6px;
+            right: 6px;
+            background: rgba(0, 0, 0, 0.85);
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 3px 7px;
+            border-radius: 4px;
+            letter-spacing: 0.3px;
+            font-family: var(--font-mono);
+        }
+        .video-meta {
+            flex: 1;
+            min-width: 180px;
+        }
+        .video-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            color: var(--text);
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+        }
+        .video-channel {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        .video-extra {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Toggle */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .toggle-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .toggle-label .icon-audio {
+            font-size: 1.2rem;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 54px;
+            height: 30px;
+            flex-shrink: 0;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--surface-3);
+            border-radius: 30px;
+            transition: all var(--transition);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 2px;
+            background: #fff;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+        .toggle-switch input:checked+.toggle-slider {
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+        .toggle-switch input:checked+.toggle-slider::before {
+            transform: translateX(22px);
+        }
+
+        /* Format Selection */
+        .format-section {
+            display: none;
+            animation: fadeSlideIn 0.35s ease;
+        }
+        .format-section.visible {
+            display: block;
+        }
+        .section-label {
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+        .chip-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .chip {
+            padding: 11px 16px;
+            border-radius: 25px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: var(--surface-2);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all var(--transition);
+            user-select: none;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            letter-spacing: 0.2px;
+            font-family: inherit;
+            position: relative;
+        }
+        .chip:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            background: var(--surface-3);
+            color: var(--text);
+        }
+        .chip.selected {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        .chip .badge {
+            display: inline-block;
+            font-size: 0.65rem;
+            padding: 2px 7px;
+            border-radius: 10px;
+            margin-left: 6px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            vertical-align: middle;
+        }
+        .badge-hd {
+            background: #ff9f4325;
+            color: #ff9f43;
+        }
+        .badge-fhd {
+            background: #4d90fe25;
+            color: #4d90fe;
+        }
+        .badge-4k {
+            background: #a55eea25;
+            color: #a55eea;
+        }
+        .badge-aac {
+            background: #2ed57325;
+            color: #2ed573;
+        }
+        .badge-opus {
+            background: #ff6b8125;
+            color: #ff6b81;
+        }
+
+        /* Audio format specific */
+        .audio-format-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .audio-chip {
+            padding: 12px 18px;
+            border-radius: var(--radius-xs);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: var(--surface-2);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all var(--transition);
+            user-select: none;
+            color: var(--text-secondary);
+            text-align: center;
+            flex: 1;
+            min-width: 100px;
+            font-family: inherit;
+        }
+        .audio-chip:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            background: var(--surface-3);
+            color: var(--text);
+        }
+        .audio-chip.selected {
+            background: var(--purple-bg);
+            border-color: var(--purple);
+            color: #fff;
+            box-shadow: 0 4px 18px rgba(165, 94, 234, 0.3);
+        }
+        .audio-chip .bitrate {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .audio-chip.selected .bitrate {
+            color: #d4c5f0;
+        }
+
+        /* Download Button */
+        .download-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #2ed573, #26b360);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.3px;
+            transition: all var(--transition);
+            font-family: inherit;
+            box-shadow: 0 8px 25px rgba(46, 213, 115, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .download-btn:hover {
+            box-shadow: 0 12px 35px rgba(46, 213, 115, 0.45);
+            transform: translateY(-1px);
+        }
+        .download-btn:active {
+            transform: scale(0.97);
+        }
+        .download-btn:disabled {
+            background: #444;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+            color: #999;
+        }
+        .download-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--surface-3);
+            color: var(--text);
+            padding: 14px 22px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            z-index: 1000;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            pointer-events: none;
+            letter-spacing: 0.2px;
+            text-align: center;
+            max-width: 90vw;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast.error {
+            background: #ff3b5c;
+            color: #fff;
+            border-color: #ff3b5c;
+        }
+        .toast.success {
+            background: #2ed573;
+            color: #fff;
+            border-color: #2ed573;
+        }
+
+        /* Error message inline */
+        .error-inline {
+            color: #ff6b81;
+            font-size: 0.82rem;
+            font-weight: 500;
+            text-align: center;
+            padding: 8px;
+            display: none;
+        }
+        .error-inline.visible {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .card {
+                padding: 16px 12px;
+                border-radius: var(--radius-sm);
+            }
+            .thumbnail-container {
+                width: 120px;
+                height: 68px;
+            }
+            .video-title {
+                font-size: 0.85rem;
+            }
+            .chip {
+                padding: 9px 13px;
+                font-size: 0.78rem;
+                border-radius: 22px;
+            }
+            .audio-chip {
+                padding: 10px 14px;
+                font-size: 0.8rem;
+            }
+            .fetch-btn {
+                padding: 13px;
+                font-size: 0.95rem;
+            }
+            .header .logo {
+                font-size: 1.3rem;
+            }
+            .header .logo svg {
+                width: 28px;
+                height: 28px;
+            }
+            .input-wrapper input {
+                padding: 12px 38px 12px 14px;
+                font-size: 0.88rem;
+            }
+            .paste-btn {
+                padding: 12px 14px;
+                font-size: 0.8rem;
+            }
+        }
+        @media (max-width: 360px) {
+            .video-preview {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            .thumbnail-container {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 16/9;
+                max-width: 280px;
+            }
+            .chip-grid {
+                justify-content: center;
+            }
+            .audio-format-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0C.488 3.45.029 5.804 0 12c.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0C23.512 20.55 23.971 18.196 24 12c-.029-6.185-.484-8.549-4.385-8.816zM9 16V8l8 4-8 4z"/>
+                </svg>
+                VideoDL
+            </div>
+            <div class="subtitle">Download YouTube videos & audio</div>
+        </div>
+
+        <!-- URL Input Card -->
+        <div class="card">
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <input type="url" id="urlInput" placeholder="Paste YouTube link here..." inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+                    <button class="clear-btn" id="clearBtn" aria-label="Clear input">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+                <button class="paste-btn" id="pasteBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/></svg>
+                    Paste
+                </button>
+            </div>
+            <button class="fetch-btn" id="fetchBtn" style="margin-top:12px;">
+                <span class="spinner"></span>
+                <span class="btn-text">🔍 Fetch Video Info</span>
+            </button>
+            <div class="error-inline" id="errorInline"></div>
+        </div>
+
+        <!-- Video Info Card -->
+        <div class="card video-info-card" id="videoInfoCard">
+            <div class="video-preview">
+                <div class="thumbnail-container">
+                    <img id="thumbnailImg" src="" alt="Video thumbnail" loading="lazy">
+                    <span class="duration-badge" id="durationBadge"></span>
+                </div>
+                <div class="video-meta">
+                    <div class="video-title" id="videoTitle"></div>
+                    <div class="video-channel" id="videoChannel"></div>
+                    <div class="video-extra" id="videoExtra"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Format Selection Card -->
+        <div class="card format-section" id="formatSection">
+            <!-- Audio-only toggle -->
+            <div class="toggle-row" style="margin-bottom:14px;">
+                <label class="toggle-label">
+                    <span class="icon-audio">🎵</span> Audio Only
+                </label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="audioOnlyToggle">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <!-- Video quality selection -->
+            <div id="videoQualityGroup">
+                <div class="section-label">📹 Video Quality</div>
+                <div class="chip-grid" id="qualityChips"></div>
+            </div>
+
+            <!-- Video format selection -->
+            <div id="videoFormatGroup" style="margin-top:14px;">
+                <div class="section-label">📦 Video Format</div>
+                <div class="chip-grid" id="videoFormatChips"></div>
+            </div>
+
+            <!-- Audio format selection (shown when audio-only) -->
+            <div id="audioFormatGroup" style="display:none; margin-top:14px;">
+                <div class="section-label">🎧 Audio Format</div>
+                <div class="audio-format-row" id="audioFormatChips"></div>
+            </div>
+
+            <!-- Download button -->
+            <button class="download-btn" id="downloadBtn" style="margin-top:16px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download
+            </button>
+            <div class="error-inline" id="downloadErrorInline"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function() {
+            // ──────────────────────────────────────
+            // DOM References
+            // ──────────────────────────────────────
+            const urlInput = document.getElementById('urlInput');
+            const clearBtn = document.getElementById('clearBtn');
+            const pasteBtn = document.getElementById('pasteBtn');
+            const fetchBtn = document.getElementById('fetchBtn');
+            const errorInline = document.getElementById('errorInline');
+            const videoInfoCard = document.getElementById('videoInfoCard');
+            const thumbnailImg = document.getElementById('thumbnailImg');
+            const durationBadge = document.getElementById('durationBadge');
+            const videoTitle = document.getElementById('videoTitle');
+            const videoChannel = document.getElementById('videoChannel');
+            const videoExtra = document.getElementById('videoExtra');
+            const formatSection = document.getElementById('formatSection');
+            const qualityChips = document.getElementById('qualityChips');
+            const videoFormatChips = document.getElementById('videoFormatChips');
+            const audioFormatGroup = document.getElementById('audioFormatGroup');
+            const audioFormatChips = document.getElementById('audioFormatChips');
+            const videoQualityGroup = document.getElementById('videoQualityGroup');
+            const videoFormatGroup = document.getElementById('videoFormatGroup');
+            const audioOnlyToggle = document.getElementById('audioOnlyToggle');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const downloadErrorInline = document.getElementById('downloadErrorInline');
+            const toast = document.getElementById('toast');
+
+            // ──────────────────────────────────────
+            // State
+            // ──────────────────────────────────────
+            let videoData = null; // Full API response
+            let combinedFormats = []; // formatStreams (video+audio combined)
+            let adaptiveAudioFormats = []; // audio-only adaptive formats
+            let selectedQuality = null;
+            let selectedVideoFormat = null;
+            let selectedAudioFormat = null;
+            let isAudioOnly = false;
+            let toastTimer = null;
+
+            // ──────────────────────────────────────
+            // Invidious API instances (fallback chain)
+            // ──────────────────────────────────────
+            const API_INSTANCES = [
+                'https://inv.tux.pizza',
+                'https://invidious.privacyredirect.com',
+                'https://vid.puffyan.us',
+                'https://invidious.fdn.fr',
+            ];
+
+            // ──────────────────────────────────────
+            // Helper Functions
+            // ──────────────────────────────────────
+            function extractVideoId(url) {
+                if (!url) return null;
+                url = url.trim();
+                // Handle various YouTube URL formats
+                const patterns = [
+                    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/|youtube\.com\/shorts\/|m\.youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/,
+                    /youtube\.com\/watch\?.*&v=([a-zA-Z0-9_-]{11})/,
+                    /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/,
+                    /^([a-zA-Z0-9_-]{11})$/,
+                ];
+                for (const pattern of patterns) {
+                    const match = url.match(pattern);
+                    if (match && match[1]) return match[1];
+                }
+                return null;
+            }
+
+            function formatDuration(seconds) {
+                if (!seconds || isNaN(seconds)) return '';
+                const h = Math.floor(seconds / 3600);
+                const m = Math.floor((seconds % 3600) / 60);
+                const s = Math.floor(seconds % 60);
+                if (h > 0) return `${h}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                return `${m}:${s.toString().padStart(2,'0')}`;
+            }
+
+            function formatFileSize(bytes) {
+                if (!bytes || isNaN(bytes)) return '';
+                if (bytes < 1024) return bytes + ' B';
+                if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+                if (bytes < 1073741824) return (bytes / 1048576).toFixed(1) + ' MB';
+                return (bytes / 1073741824).toFixed(2) + ' GB';
+            }
+
+            function getQualityBadge(label) {
+                if (!label) return '';
+                const num = parseInt(label);
+                if (num >= 2160) return '<span class="badge badge-4k">4K</span>';
+                if (num >= 1440) return '<span class="badge badge-4k">2K</span>';
+                if (num >= 1080) return '<span class="badge badge-fhd">FHD</span>';
+                if (num >= 720) return '<span class="badge badge-hd">HD</span>';
+                return '';
+            }
+
+            function getContainerLabel(container) {
+                if (!container) return 'Unknown';
+                const map = {
+                    'mp4': 'MP4 (H.264)',
+                    'webm': 'WebM (VP9)',
+                    '3gp': '3GP',
+                    'm4a': 'M4A (AAC)',
+                    'opus': 'Opus',
+                };
+                return map[container.toLowerCase()] || container.toUpperCase();
+            }
+
+            function getAudioContainerLabel(container) {
+                if (!container) return 'Unknown';
+                const map = {
+                    'm4a': 'M4A / AAC',
+                    'webm': 'WebM / Opus',
+                    'opus': 'Opus',
+                    'mp4': 'M4A / AAC',
+                };
+                return map[container.toLowerCase()] || container.toUpperCase();
+            }
+
+            function sanitizeFilename(name) {
+                return name.replace(/[<>:"/\\|?*#\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim()
+                    .substring(0, 180);
+            }
+
+            // ──────────────────────────────────────
+            // Toast
+            // ──────────────────────────────────────
+            function showToast(message, type = '') {
+                if (toastTimer) clearTimeout(toastTimer);
+                toast.textContent = message;
+                toast.className = 'toast ' + type + ' show';
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2800);
+            }
+
+            // ──────────────────────────────────────
+            // Error Display
+            // ──────────────────────────────────────
+            function showInlineError(element, message) {
+                if (element) {
+                    element.textContent = message;
+                    element.classList.add('visible');
+                }
+            }
+
+            function clearInlineError(element) {
+                if (element) {
+                    element.textContent = '';
+                    element.classList.remove('visible');
+                }
+            }
+
+            // ──────────────────────────────────────
+            // API Fetch
+            // ──────────────────────────────────────
+            async function fetchVideoInfo(videoId) {
+                let lastError = null;
+                for (const instance of API_INSTANCES) {
+                    try {
+                        const url = `${instance}/api/v1/videos/${videoId}`;
+                        const controller = new AbortController();
+                        const timeout = setTimeout(() => controller.abort(), 12000);
+                        const response = await fetch(url, {
+                            signal: controller.signal,
+                            headers: { 'Accept': 'application/json' },
+                        });
+                        clearTimeout(timeout);
+                        if (!response.ok) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+                        const data = await response.json();
+                        if (!data || data.error) {
+                            throw new Error(data?.error || 'Invalid response');
+                        }
+                        return data;
+                    } catch (err) {
+                        lastError = err;
+                        console.warn(`Instance ${instance} failed:`, err.message);
+                        continue;
+                    }
+                }
+                throw new Error(
+                    lastError?.name === 'AbortError' ?
+                    'Request timed out. Please try again.' :
+                    'Could not fetch video info. The video may be unavailable or all API instances are down. Please try again later.'
+                );
+            }
+
+            // ──────────────────────────────────────
+            // Process API Response
+            // ──────────────────────────────────────
+            function processVideoData(data) {
+                videoData = data;
+                combinedFormats = [];
+                adaptiveAudioFormats = [];
+
+                // Process formatStreams (combined video+audio)
+                if (data.formatStreams && Array.isArray(data.formatStreams)) {
+                    combinedFormats = data.formatStreams
+                        .filter(f => f.url && f.qualityLabel)
+                        .map(f => ({
+                            ...f,
+                            isCombined: true,
+                            qualitySort: parseInt(f.qualityLabel) || 0,
+                        }))
+                        .sort((a, b) => b.qualitySort - a.qualitySort);
+                    // Deduplicate by quality label (keep first/highest bitrate)
+                    const seen = new Set();
+                    combinedFormats = combinedFormats.filter(f => {
+                        const key = f.qualityLabel + '|' + (f.container || '');
+                        if (seen.has(key)) return false;
+                        seen.add(key);
+                        return true;
+                    });
+                }
+
+                // Process adaptiveFormats for audio-only
+                if (data.adaptiveFormats && Array.isArray(data.adaptiveFormats)) {
+                    adaptiveAudioFormats = data.adaptiveFormats
+                        .filter(f => f.url && f.type && f.type.startsWith('audio/'))
+                        .map(f => ({
+                            ...f,
+                            isAudio: true,
+                            bitrateSort: f.bitrate || 0,
+                        }))
+                        .sort((a, b) => b.bitrateSort - a.bitrateSort);
+                    // Deduplicate by container and similar bitrate
+                    const seenAudio = new Set();
+                    adaptiveAudioFormats = adaptiveAudioFormats.filter(f => {
+                        const key = (f.container || '') + '|' + Math.round((f.bitrate || 0) / 10000);
+                        if (seenAudio.has(key)) return false;
+                        seenAudio.add(key);
+                        return true;
+                    });
+                }
+
+                // Set defaults
+                selectedQuality = combinedFormats.length > 0 ? combinedFormats[0] : null;
+                selectedVideoFormat = combinedFormats.length > 0 ? combinedFormats[0] : null;
+                selectedAudioFormat = adaptiveAudioFormats.length > 0 ? adaptiveAudioFormats[0] : null;
+                isAudioOnly = false;
+                audioOnlyToggle.checked = false;
+                updateFormatUI();
+            }
+
+            // ──────────────────────────────────────
+            // Update Format UI
+            // ──────────────────────────────────────
+            function updateFormatUI() {
+                // Clear previous
+                qualityChips.innerHTML = '';
+                videoFormatChips.innerHTML = '';
+                audioFormatChips.innerHTML = '';
+
+                if (isAudioOnly) {
+                    // Hide video groups, show audio group
+                    videoQualityGroup.style.display = 'none';
+                    videoFormatGroup.style.display = 'none';
+                    audioFormatGroup.style.display = 'block';
+
+                    // Render audio format chips
+                    if (adaptiveAudioFormats.length === 0) {
+                        audioFormatChips.innerHTML =
+                            '<span style="color:var(--text-muted);font-size:0.82rem;">No audio-only formats available.</span>';
+                        selectedAudioFormat = null;
+                    } else {
+                        adaptiveAudioFormats.forEach((fmt, idx) => {
+                            const chip = document.createElement('div');
+                            chip.className = 'audio-chip';
+                            if (selectedAudioFormat && selectedAudioFormat.itag === fmt.itag) {
+                                chip.classList.add('selected');
+                            }
+                            const containerLabel = getAudioContainerLabel(fmt.container);
+                            const bitrateStr = fmt.bitrate ? Math.round(fmt.bitrate / 1000) +
+                                ' kbps' : '';
+                            const sizeStr = fmt.size ? ' · ' + formatFileSize(fmt.size) : '';
+                            chip.innerHTML =
+                                `${containerLabel}<span class="bitrate">${bitrateStr}${sizeStr}</span>`;
+                            chip.addEventListener('click', () => {
+                                document.querySelectorAll('.audio-chip').forEach(c =>
+                                    c.classList.remove('selected'));
+                                chip.classList.add('selected');
+                                selectedAudioFormat = fmt;
+                                updateDownloadButton();
+                            });
+                            audioFormatChips.appendChild(chip);
+                        });
+                        if (!selectedAudioFormat || !adaptiveAudioFormats.find(f => f.itag ===
+                                selectedAudioFormat.itag)) {
+                            selectedAudioFormat = adaptiveAudioFormats[0];
+                            const firstChip = audioFormatChips.querySelector('.audio-chip');
+                            if (firstChip) firstChip.classList.add('selected');
+                        }
+                    }
+                } else {
+                    // Show video groups, hide audio group
+                    videoQualityGroup.style.display = 'block';
+                    videoFormatGroup.style.display = 'block';
+                    audioFormatGroup.style.display = 'none';
+
+                    // Render quality chips
+                    if (combinedFormats.length === 0) {
+                        qualityChips.innerHTML =
+                            '<span style="color:var(--text-muted);font-size:0.82rem;">No combined formats available. Try audio-only mode.</span>';
+                        selectedQuality = null;
+                        selectedVideoFormat = null;
+                    } else {
+                        // Get unique qualities
+                        const qualityMap = new Map();
+                        combinedFormats.forEach(f => {
+                            const q = f.qualityLabel;
+                            if (!qualityMap.has(q)) qualityMap.set(q, []);
+                            qualityMap.get(q).push(f);
+                        });
+
+                        const qualities = [...qualityMap.keys()].sort((a, b) => (parseInt(b) || 0) - (
+                            parseInt(a) || 0));
+
+                        qualities.forEach(q => {
+                            const formats = qualityMap.get(q);
+                            const chip = document.createElement('div');
+                            chip.className = 'chip';
+                            chip.dataset.quality = q;
+                            if (selectedQuality && selectedQuality.qualityLabel === q) {
+                                chip.classList.add('selected');
+                            }
+                            const badge = getQualityBadge(q);
+                            chip.innerHTML = `${q} ${badge}`;
+                            chip.addEventListener('click', () => {
+                                document.querySelectorAll('#qualityChips .chip').forEach(c =>
+                                    c.classList.remove('selected'));
+                                chip.classList.add('selected');
+                                selectedQuality = formats[0]; // Default to first format for this quality
+                                // Also update video format selection
+                                updateVideoFormatChipsForQuality(q, formats);
+                                updateDownloadButton();
+                            });
+                            qualityChips.appendChild(chip);
+                        });
+
+                        // Set initial quality
+                        if (!selectedQuality || !combinedFormats.find(f => f.itag === selectedQuality
+                                .itag)) {
+                            selectedQuality = combinedFormats[0];
+                        }
+                        const initialQuality = selectedQuality.qualityLabel;
+                        const initialFormats = qualityMap.get(initialQuality) || [selectedQuality];
+                        updateVideoFormatChipsForQuality(initialQuality, initialFormats);
+                    }
+                }
+                updateDownloadButton();
+            }
+
+            function updateVideoFormatChipsForQuality(qualityLabel, formats) {
+                videoFormatChips.innerHTML = '';
+                if (!formats || formats.length === 0) {
+                    videoFormatChips.innerHTML =
+                        '<span style="color:var(--text-muted);font-size:0.82rem;">No formats for this quality.</span>';
+                    selectedVideoFormat = null;
+                    return;
+                }
+                formats.forEach((fmt, idx) => {
+                    const chip = document.createElement('div');
+                    chip.className = 'chip';
+                    if (selectedVideoFormat && selectedVideoFormat.itag === fmt.itag) {
+                        chip.classList.add('selected');
+                    }
+                    const containerLabel = getContainerLabel(fmt.container);
+                    const sizeStr = fmt.size ? ' · ' + formatFileSize(fmt.size) : '';
+                    chip.textContent = containerLabel + sizeStr;
+                    chip.addEventListener('click', () => {
+                        document.querySelectorAll('#videoFormatChips .chip').forEach(c => c
+                            .classList.remove('selected'));
+                        chip.classList.add('selected');
+                        selectedVideoFormat = fmt;
+                        selectedQuality = fmt; // Sync quality with selected format
+                        updateDownloadButton();
+                    });
+                    videoFormatChips.appendChild(chip);
+                });
+                // Sync selectedVideoFormat
+                if (!selectedVideoFormat || !formats.find(f => f.itag === selectedVideoFormat.itag)) {
+                    selectedVideoFormat = formats[0];
+                    const firstChip = videoFormatChips.querySelector('.chip');
+                    if (firstChip) firstChip.classList.add('selected');
+                }
+                if (selectedVideoFormat) {
+                    selectedQuality = selectedVideoFormat;
+                }
+            }
+
+            function updateDownloadButton() {
+                if (isAudioOnly) {
+                    downloadBtn.disabled = !selectedAudioFormat || !selectedAudioFormat.url;
+                } else {
+                    downloadBtn.disabled = !selectedVideoFormat || !selectedVideoFormat.url;
+                }
+            }
+
+            // ──────────────────────────────────────
+            // Display Video Info
+            // ──────────────────────────────────────
+            function displayVideoInfo(data) {
+                // Thumbnail
+                const thumbUrl = data.videoThumbnails?.find(t => t.quality === 'medium')?.url ||
+                    data.videoThumbnails?.[0]?.url ||
+                    `https://img.youtube.com/vi/${data.videoId}/mqdefault.jpg`;
+                thumbnailImg.src = thumbUrl;
+                thumbnailImg.alt = data.title || 'Video thumbnail';
+                thumbnailImg.onerror = function() {
+                    this.src = `https://img.youtube.com/vi/${data.videoId}/hqdefault.jpg`;
+                };
+
+                // Duration
+                const durStr = formatDuration(data.lengthSeconds);
+                durationBadge.textContent = durStr || '';
+
+                // Title
+                videoTitle.textContent = data.title || 'Untitled Video';
+
+                // Channel
+                videoChannel.textContent = data.author || 'Unknown Channel';
+
+                // Extra info
+                const views = data.viewCount ? Number(data.viewCount).toLocaleString() + ' views' : '';
+                const date = data.publishedText || '';
+                videoExtra.textContent = [views, date].filter(Boolean).join(' · ');
+
+                videoInfoCard.classList.add('visible');
+                formatSection.classList.add('visible');
+            }
+
+            // ──────────────────────────────────────
+            // Trigger Download
+            // ──────────────────────────────────────
+            function triggerDownload() {
+                clearInlineError(downloadErrorInline);
+                let targetFormat = null;
+                let fileExtension = 'mp4';
+
+                if (isAudioOnly) {
+                    targetFormat = selectedAudioFormat;
+                    if (!targetFormat || !targetFormat.url) {
+                        showInlineError(downloadErrorInline, 'Please select an audio format.');
+                        return;
+                    }
+                    fileExtension = targetFormat.container || 'm4a';
+                    if (fileExtension === 'mp4') fileExtension = 'm4a';
+                } else {
+                    targetFormat = selectedVideoFormat;
+                    if (!targetFormat || !targetFormat.url) {
+                        showInlineError(downloadErrorInline, 'Please select a video quality and format.');
+                        return;
+                    }
+                    fileExtension = targetFormat.container || 'mp4';
+                }
+
+                const title = sanitizeFilename(videoData?.title || 'video');
+                const filename = `${title}.${fileExtension}`;
+                const downloadUrl = targetFormat.url;
+
+                // Attempt download via anchor element
+                try {
+                    const a = document.createElement('a');
+                    a.href = downloadUrl;
+                    a.download = filename;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    showToast('✅ Download started!', 'success');
+                } catch (err) {
+                    // Fallback: open in new tab
+                    try {
+                        window.open(downloadUrl, '_blank');
+                        showToast('📥 Opening download link...', 'success');
+                    } catch (err2) {
+                        showInlineError(downloadErrorInline,
+                            'Unable to start download. Try copying the link manually.');
+                        showToast('❌ Download failed. Try again.', 'error');
+                    }
+                }
+            }
+
+            // ──────────────────────────────────────
+            // Main Fetch Flow
+            // ──────────────────────────────────────
+            async function handleFetch() {
+                const url = urlInput.value.trim();
+                clearInlineError(errorInline);
+                clearInlineError(downloadErrorInline);
+
+                if (!url) {
+                    showInlineError(errorInline, 'Please enter a YouTube URL.');
+                    urlInput.focus();
+                    return;
+                }
+
+                const videoId = extractVideoId(url);
+                if (!videoId) {
+                    showInlineError(errorInline,
+                        'Invalid YouTube URL. Please enter a valid link (e.g., https://youtube.com/watch?v=...).'
+                        );
+                    urlInput.focus();
+                    return;
+                }
+
+                // Reset UI
+                videoInfoCard.classList.remove('visible');
+                formatSection.classList.remove('visible');
+                videoData = null;
+                combinedFormats = [];
+                adaptiveAudioFormats = [];
+                selectedQuality = null;
+                selectedVideoFormat = null;
+                selectedAudioFormat = null;
+                isAudioOnly = false;
+                audioOnlyToggle.checked = false;
+                downloadBtn.disabled = true;
+
+                // Loading state
+                fetchBtn.classList.add('loading');
+                fetchBtn.disabled = true;
+
+                try {
+                    const data = await fetchVideoInfo(videoId);
+                    processVideoData(data);
+                    displayVideoInfo(data);
+                    showToast('✅ Video info loaded!', 'success');
+                } catch (err) {
+                    console.error('Fetch error:', err);
+                    showInlineError(errorInline, '❌ ' + (err.message ||
+                        'Failed to fetch video info. Please check the URL and try again.'));
+                    videoInfoCard.classList.remove('visible');
+                    formatSection.classList.remove('visible');
+                    showToast('❌ ' + (err.message || 'Failed to load video'), 'error');
+                } finally {
+                    fetchBtn.classList.remove('loading');
+                    fetchBtn.disabled = false;
+                }
+            }
+
+            // ──────────────────────────────────────
+            // Event Listeners
+            // ──────────────────────────────────────
+            fetchBtn.addEventListener('click', handleFetch);
+
+            urlInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleFetch();
+                }
+            });
+
+            urlInput.addEventListener('input', () => {
+                if (urlInput.value.trim()) {
+                    clearBtn.classList.add('visible');
+                } else {
+                    clearBtn.classList.remove('visible');
+                }
+                clearInlineError(errorInline);
+            });
+
+            clearBtn.addEventListener('click', () => {
+                urlInput.value = '';
+                clearBtn.classList.remove('visible');
+                clearInlineError(errorInline);
+                urlInput.focus();
+            });
+
+            pasteBtn.addEventListener('click', async () => {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    if (text) {
+                        urlInput.value = text.trim();
+                        clearBtn.classList.add('visible');
+                        clearInlineError(errorInline);
+                        showToast('📋 Link pasted!', '');
+                    }
+                } catch (err) {
+                    // Clipboard API not available, focus input for manual paste
+                    urlInput.focus();
+                    showToast('Please paste the link manually', '');
+                }
+            });
+
+            audioOnlyToggle.addEventListener('change', () => {
+                isAudioOnly = audioOnlyToggle.checked;
+                updateFormatUI();
+                updateDownloadButton();
+                clearInlineError(downloadErrorInline);
+            });
+
+            downloadBtn.addEventListener('click', triggerDownload);
+
+            // Mobile: handle paste from clipboard on input focus
+            urlInput.addEventListener('focus', () => {
+                if (!urlInput.value.trim() && navigator.clipboard?.readText) {
+                    // Don't auto-paste, but make it easy
+                    urlInput.select();
+                }
+            });
+
+            // ──────────────────────────────────────
+            // Initial state
+            // ──────────────────────────────────────
+            downloadBtn.disabled = true;
+            clearBtn.classList.remove('visible');
+
+            // Auto-focus input on load (desktop only to avoid mobile keyboard pop)
+            if (window.innerWidth > 768) {
+                setTimeout(() => urlInput.focus(), 500);
+            }
+
+            console.log('🚀 YouTube Video Downloader ready!');
+            console.log('   Supports: youtube.com, youtu.be, shorts, mobile URLs');
+            console.log('   Features: Quality selection, format selection, audio-only mode');
+        })();
+    </script>
+</body>
+</html>
